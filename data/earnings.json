@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-25T13:33:39+05:30",
+  "updatedAt": "2026-12-25T20:55:38+05:30",
   "source": "NSE India via Pipeworx MCP",
   "refreshIntervalMinutes": 60,
-  "eventCount": 12,
+  "eventCount": 16,
   "events": [
     {
       "id": "106897432",
@@ -37,6 +37,22 @@
       "filedTimeIst": "19:35:27"
     },
     {
+      "id": "106898586",
+      "symbol": "SAMBHV",
+      "company": "Sambhv Steel Tubes Limited",
+      "isin": "INE12NJ01018",
+      "type": "EARNINGS_CALL",
+      "eventDate": "2026-12-29",
+      "eventTime": "09:00 AM IST",
+      "platform": "Schedule",
+      "registrationUrl": "",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/SAMBHAV2024_25122026195559_IM.pdf",
+      "summary": "Sambhv Steel Tubes Limited has informed the Exchange about Schedule of meet",
+      "notes": "",
+      "filedDate": "2026-12-25",
+      "filedTimeIst": "19:56:37"
+    },
+    {
       "id": "106896825",
       "symbol": "MATANGI",
       "company": "Matangi Rubber Limited",
@@ -67,6 +83,38 @@
       "notes": "",
       "filedDate": "2026-12-24",
       "filedTimeIst": "18:06:46"
+    },
+    {
+      "id": "106898517",
+      "symbol": "FIVESTAR",
+      "company": "Five-Star Business Finance Limited",
+      "isin": "INE128S01021",
+      "type": "EARNINGS_CALL",
+      "eventDate": "2026-12-29",
+      "eventTime": "",
+      "platform": "Schedule",
+      "registrationUrl": "",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/FIVESTAR_25122026174712_ExchangeIntimation.pdf",
+      "summary": "Intimation of Schedule of Investor/Analyst meetings under the SEBI (Listing Obligations and Disclosure Requirements), Regulations 2015",
+      "notes": "",
+      "filedDate": "2026-12-25",
+      "filedTimeIst": "17:50:03"
+    },
+    {
+      "id": "106898518",
+      "symbol": "FIVESTAR",
+      "company": "Five-Star Business Finance Limited",
+      "isin": "INE128S01021",
+      "type": "EARNINGS_CALL",
+      "eventDate": "2026-12-29",
+      "eventTime": "",
+      "platform": "Schedule",
+      "registrationUrl": "",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/FIVESTAR_25122026174838_ExchangeIntimation2.pdf",
+      "summary": "Intimation of Schedule of Investor/Analyst meetings under the SEBI (Listing Obligations and Disclosure Requirements), Regulations 2015",
+      "notes": "",
+      "filedDate": "2026-12-25",
+      "filedTimeIst": "17:50:03"
     },
     {
       "id": "106897465",
@@ -163,6 +211,22 @@
       "notes": "Check PDF for meeting details.",
       "filedDate": "2026-12-24",
       "filedTimeIst": "17:38:47"
+    },
+    {
+      "id": "106898446",
+      "symbol": "MANKIND",
+      "company": "Mankind Pharma Limited",
+      "isin": "INE634S01028",
+      "type": "EARNINGS_CALL",
+      "eventDate": "2027-01-21",
+      "eventTime": "05:30 PM IST",
+      "platform": "Zoom",
+      "registrationUrl": "https://us06web.zoom.us/webinar/register/WN_yqck7JG5SOGiXwK0NEt0Kg#/registration",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/MANKIND1_25122026163329_IntimationofEarningCall_sd.pdf",
+      "summary": "Mankind Pharma Limited has informed the Exchange about Schedule of meet",
+      "notes": "",
+      "filedDate": "2026-12-25",
+      "filedTimeIst": "16:33:36"
     },
     {
       "id": "106896880",

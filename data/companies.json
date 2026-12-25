@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-25T13:33:39+05:30",
+  "updatedAt": "2026-12-25T20:55:38+05:30",
   "masterUpdatedAt": "2026-12-25T13:33:39+05:30",
-  "companyCount": 2668,
+  "companyCount": 2670,
   "companies": [
     {
       "symbol": "20MICRONS",
@@ -1550,6 +1550,10 @@
     {
       "symbol": "BLSPOLY",
       "name": "BLS Polymers Limited"
+    },
+    {
+      "symbol": "BLUEBLENDS",
+      "name": "Blue Blends (I) Limited"
     },
     {
       "symbol": "BLUECHIP",
@@ -3186,6 +3190,10 @@
     {
       "symbol": "GALLANTT",
       "name": "Gallantt Ispat Limited"
+    },
+    {
+      "symbol": "GAMMONIND",
+      "name": "Gammon India Limited"
     },
     {
       "symbol": "GANDHAR",
