@@ -1,54 +1,1133 @@
 {
-  "updatedAt": "2026-12-25T09:45:00+05:30",
+  "updatedAt": "2026-12-25T12:47:15+05:30",
   "companies": [
-    { "symbol": "FRACTAL", "name": "Fractal Analytics Limited" },
-    { "symbol": "MATANGI", "name": "Matangi Rubber Limited" },
-    { "symbol": "RELIANCE", "name": "Reliance Industries Limited" },
-    { "symbol": "TCS", "name": "Tata Consultancy Services Limited" },
-    { "symbol": "INFY", "name": "Infosys Limited" },
-    { "symbol": "HDFCBANK", "name": "HDFC Bank Limited" },
-    { "symbol": "ICICIBANK", "name": "ICICI Bank Limited" },
-    { "symbol": "SBIN", "name": "State Bank of India" },
-    { "symbol": "BHARTIARTL", "name": "Bharti Airtel Limited" },
-    { "symbol": "ITC", "name": "ITC Limited" },
-    { "symbol": "LT", "name": "Larsen & Toubro Limited" },
-    { "symbol": "KOTAKBANK", "name": "Kotak Mahindra Bank Limited" },
-    { "symbol": "AXISBANK", "name": "Axis Bank Limited" },
-    { "symbol": "WIPRO", "name": "Wipro Limited" },
-    { "symbol": "HCLTECH", "name": "HCL Technologies Limited" },
-    { "symbol": "PERSISTENT", "name": "Persistent Systems Limited" },
-    { "symbol": "BAJFINANCE", "name": "Bajaj Finance Limited" },
-    { "symbol": "ASIANPAINT", "name": "Asian Paints Limited" },
-    { "symbol": "MARUTI", "name": "Maruti Suzuki India Limited" },
-    { "symbol": "SUNPHARMA", "name": "Sun Pharmaceutical Industries Limited" },
-    { "symbol": "DRREDDY", "name": "Dr. Reddy's Laboratories Limited" },
-    { "symbol": "MOTHERSON", "name": "Samvardhana Motherson International Limited" },
-    { "symbol": "MASTEK", "name": "Mastek Limited" },
-    { "symbol": "IIFL", "name": "IIFL Finance Limited" },
-    { "symbol": "CARTRADE", "name": "Cartrade Tech Limited" },
-    { "symbol": "NELCAST", "name": "Nelcast Limited" },
-    { "symbol": "SMT", "name": "Sahajanand Medical Technologies Limited" },
-    { "symbol": "ASALCBR", "name": "Associated Alcohols & Breweries Ltd." },
-    { "symbol": "INDIAMART", "name": "IndiaMART InterMESH Limited" },
-    { "symbol": "NH", "name": "Narayana Hrudayalaya Ltd." },
-    { "symbol": "CHALET", "name": "Chalet Hotels Limited" },
-    { "symbol": "POLICYBZR", "name": "PB Fintech Limited" },
-    { "symbol": "MANKIND", "name": "Mankind Pharma Limited" },
-    { "symbol": "SIEMENS", "name": "Siemens Limited" },
-    { "symbol": "NTPCGREEN", "name": "NTPC Green Energy Limited" },
-    { "symbol": "CHOLAFIN", "name": "Cholamandalam Investment and Finance Company Limited" },
-    { "symbol": "POONAWALLA", "name": "Poonawalla Fincorp Limited" },
-    { "symbol": "TBOTEK", "name": "TBO Tek Limited" },
-    { "symbol": "TRENT", "name": "Trent Limited" },
-    { "symbol": "TITAN", "name": "Titan Company Limited" },
-    { "symbol": "ULTRACEMCO", "name": "UltraTech Cement Limited" },
-    { "symbol": "ZOMATO", "name": "Eternal Limited" },
-    { "symbol": "DMART", "name": "Avenue Supermarts Limited" },
-    { "symbol": "TECHM", "name": "Tech Mahindra Limited" },
-    { "symbol": "COFORGE", "name": "Coforge Limited" },
-    { "symbol": "LTIM", "name": "LTIMindtree Limited" },
-    { "symbol": "DIXON", "name": "Dixon Technologies (India) Limited" },
-    { "symbol": "HAL", "name": "Hindustan Aeronautics Limited" },
-    { "symbol": "BEL", "name": "Bharat Electronics Limited" }
+    {
+      "symbol": "AARTIIND",
+      "name": "Aarti Industries Limited"
+    },
+    {
+      "symbol": "ABFRL",
+      "name": "Aditya Birla Fashion and Retail Limited"
+    },
+    {
+      "symbol": "ACCURACY",
+      "name": "Accuracy Shipping Limited"
+    },
+    {
+      "symbol": "ADANIPORTS",
+      "name": "Adani Ports and Special Economic Zone Limited"
+    },
+    {
+      "symbol": "ADSL",
+      "name": "Allied Digital Services Limited"
+    },
+    {
+      "symbol": "ADVENTHTL",
+      "name": "Advent Hotels International Limited"
+    },
+    {
+      "symbol": "AEROFLEX",
+      "name": "Aeroflex Industries Limited"
+    },
+    {
+      "symbol": "AFFORDABLE",
+      "name": "Affordable Robotic & Automation Limited"
+    },
+    {
+      "symbol": "AGASTYAEN",
+      "name": "Agastya Energy and Infrastructure Limited"
+    },
+    {
+      "symbol": "AHLEAST",
+      "name": "Asian Hotels (East) Limited"
+    },
+    {
+      "symbol": "AIAENG",
+      "name": "AIA Engineering Limited"
+    },
+    {
+      "symbol": "AIIL",
+      "name": "Authum Investment & Infrastructure Limited"
+    },
+    {
+      "symbol": "AIROLAM",
+      "name": "Airo Lam limited"
+    },
+    {
+      "symbol": "AJANTPHARM",
+      "name": "Ajanta Pharma Limited"
+    },
+    {
+      "symbol": "AKSHARCHEM",
+      "name": "AksharChem India Limited"
+    },
+    {
+      "symbol": "ALGOQUANT",
+      "name": "Algoquant Fintech Limited"
+    },
+    {
+      "symbol": "ALIVUS",
+      "name": "Alivus Life Sciences Limited"
+    },
+    {
+      "symbol": "ALPINETEX",
+      "name": "Alpine Texworld Limited"
+    },
+    {
+      "symbol": "AMBUJACEM",
+      "name": "Ambuja Cements Limited"
+    },
+    {
+      "symbol": "ANNU",
+      "name": "Annu Projects Limited"
+    },
+    {
+      "symbol": "ANUHPHR",
+      "name": "Anuh Pharma Limited"
+    },
+    {
+      "symbol": "AONESTEELS",
+      "name": "A-One Steels India Limited"
+    },
+    {
+      "symbol": "ARCIL",
+      "name": "Asset Reconstruction Company (India) Limited"
+    },
+    {
+      "symbol": "ARIS",
+      "name": "Arisinfra Solutions Limited"
+    },
+    {
+      "symbol": "ARSSBL",
+      "name": "Anand Rathi Share and Stock Brokers Limited"
+    },
+    {
+      "symbol": "ASALCBR",
+      "name": "Associated Alcohols & Breweries Ltd."
+    },
+    {
+      "symbol": "ASIANPAINT",
+      "name": "Asian Paints Limited"
+    },
+    {
+      "symbol": "ASKAUTOLTD",
+      "name": "ASK Automotive Limited"
+    },
+    {
+      "symbol": "ASPINWALL",
+      "name": "Aspinwall and Company Limited"
+    },
+    {
+      "symbol": "ATLASCYCLE",
+      "name": "Atlas Cycles (Haryana) Limited"
+    },
+    {
+      "symbol": "AUTOIND",
+      "name": "Autoline Industries Limited"
+    },
+    {
+      "symbol": "AVL",
+      "name": "Aditya Vision Limited"
+    },
+    {
+      "symbol": "AXISBANK",
+      "name": "Axis Bank Limited"
+    },
+    {
+      "symbol": "BAJFINANCE",
+      "name": "Bajaj Finance Limited"
+    },
+    {
+      "symbol": "BALPHARMA",
+      "name": "Bal Pharma Limited"
+    },
+    {
+      "symbol": "BANARISUG",
+      "name": "Bannari Amman Sugars Limited"
+    },
+    {
+      "symbol": "BANKINDIA",
+      "name": "Bank of India"
+    },
+    {
+      "symbol": "BCPL",
+      "name": "BCPL Railway Infrastructure Limited"
+    },
+    {
+      "symbol": "BEL",
+      "name": "Bharat Electronics Limited"
+    },
+    {
+      "symbol": "BHARTIARTL",
+      "name": "Bharti Airtel Limited"
+    },
+    {
+      "symbol": "BHARTIHEXA",
+      "name": "Bharti Hexacom Limited"
+    },
+    {
+      "symbol": "BIRLACABLE",
+      "name": "Birla Cable Limited"
+    },
+    {
+      "symbol": "BIRLANU",
+      "name": "BirlaNu Limited"
+    },
+    {
+      "symbol": "BKMINDST",
+      "name": "Bkm Industries Limited"
+    },
+    {
+      "symbol": "BLS",
+      "name": "BLS International Services Limited"
+    },
+    {
+      "symbol": "BLSE",
+      "name": "BLS E-Services Limited"
+    },
+    {
+      "symbol": "BMWVENTLTD",
+      "name": "BMW Ventures Limited"
+    },
+    {
+      "symbol": "BRITANNIA",
+      "name": "Britannia Industries Limited"
+    },
+    {
+      "symbol": "CAPITALSFB",
+      "name": "Capital Small Finance Bank Limited"
+    },
+    {
+      "symbol": "CARTRADE",
+      "name": "Cartrade Tech Limited"
+    },
+    {
+      "symbol": "CELLO",
+      "name": "Cello World Limited"
+    },
+    {
+      "symbol": "CESC",
+      "name": "CESC Limited"
+    },
+    {
+      "symbol": "CHALET",
+      "name": "Chalet Hotels Limited"
+    },
+    {
+      "symbol": "CHEMPLASTS",
+      "name": "Chemplast Sanmar Limited"
+    },
+    {
+      "symbol": "CHOLAFIN",
+      "name": "Cholamandalam Investment and Finance Company Limited"
+    },
+    {
+      "symbol": "CMPDI",
+      "name": "Central Mine Planning & Design Institute Limited"
+    },
+    {
+      "symbol": "COFORGE",
+      "name": "Coforge Limited"
+    },
+    {
+      "symbol": "CRISIL",
+      "name": "Crisil Limited"
+    },
+    {
+      "symbol": "CSBBANK",
+      "name": "CSB Bank Limited"
+    },
+    {
+      "symbol": "DCMNVL",
+      "name": "DCM Nouvelle Limited"
+    },
+    {
+      "symbol": "DCXINDIA",
+      "name": "DCX Systems Limited"
+    },
+    {
+      "symbol": "DEEPAKFERT",
+      "name": "Deepak Fertilizers and Petrochemicals Corporation Limited"
+    },
+    {
+      "symbol": "DEVYANI",
+      "name": "Devyani International Limited"
+    },
+    {
+      "symbol": "DIGISPICE",
+      "name": "DiGiSPICE Technologies Limited"
+    },
+    {
+      "symbol": "DIXON",
+      "name": "Dixon Technologies (India) Limited"
+    },
+    {
+      "symbol": "DMART",
+      "name": "Avenue Supermarts Limited"
+    },
+    {
+      "symbol": "DNAMEDIA",
+      "name": "Diligent Media Corporation Limited"
+    },
+    {
+      "symbol": "DOLATALGO",
+      "name": "Dolat Algotech Limited"
+    },
+    {
+      "symbol": "DOLPHIN",
+      "name": "Dolphin Offshore Enterprises (India) Limited"
+    },
+    {
+      "symbol": "DRREDDY",
+      "name": "Dr. Reddy's Laboratories Limited"
+    },
+    {
+      "symbol": "DTIL",
+      "name": "Dhunseri Tea & Industries Limited"
+    },
+    {
+      "symbol": "EDELWEISS",
+      "name": "Edelweiss Financial Services Limited"
+    },
+    {
+      "symbol": "ELGIEQUIP",
+      "name": "Elgi Equipments Limited"
+    },
+    {
+      "symbol": "EMKAY",
+      "name": "Emkay Global Financial Services Limited"
+    },
+    {
+      "symbol": "EPL",
+      "name": "EPL Limited"
+    },
+    {
+      "symbol": "ETERNAL",
+      "name": "ETERNAL LIMITED"
+    },
+    {
+      "symbol": "EXCELINDUS",
+      "name": "Excel Industries Limited"
+    },
+    {
+      "symbol": "FCL",
+      "name": "Fineotex Chemical Limited"
+    },
+    {
+      "symbol": "FRACTAL",
+      "name": "Fractal Analytics Limited"
+    },
+    {
+      "symbol": "FUSIONCX",
+      "name": "Fusion CX Limited"
+    },
+    {
+      "symbol": "GABRIEL",
+      "name": "Gabriel India Limited"
+    },
+    {
+      "symbol": "GARUDA",
+      "name": "Garuda Construction and Engineering Limited"
+    },
+    {
+      "symbol": "GERMAN",
+      "name": "German Green Steel and Power Limited"
+    },
+    {
+      "symbol": "GICL",
+      "name": "Globe International Carriers Limited"
+    },
+    {
+      "symbol": "GIPCL",
+      "name": "Gujarat Industries Power Company Limited"
+    },
+    {
+      "symbol": "GLAXO",
+      "name": "GlaxoSmithKline Pharmaceuticals Limited"
+    },
+    {
+      "symbol": "GLFL",
+      "name": "Gujarat Lease Financing Limited"
+    },
+    {
+      "symbol": "GLOBE",
+      "name": "GLOBE ENTERPRISES (INDIA) LIMITED"
+    },
+    {
+      "symbol": "GOCOLORS",
+      "name": "Go Fashion (India) Limited"
+    },
+    {
+      "symbol": "GPIL",
+      "name": "Godawari Power And Ispat limited"
+    },
+    {
+      "symbol": "GRASIM",
+      "name": "Grasim Industries Limited"
+    },
+    {
+      "symbol": "GREENLAM",
+      "name": "Greenlam Industries Limited"
+    },
+    {
+      "symbol": "GRMOVER",
+      "name": "GRM Overseas Limited"
+    },
+    {
+      "symbol": "GROWW",
+      "name": "Billionbrains Garage Ventures Limited"
+    },
+    {
+      "symbol": "GSFC",
+      "name": "Gujarat State Fertilizers & Chemicals Limited"
+    },
+    {
+      "symbol": "HAL",
+      "name": "Hindustan Aeronautics Limited"
+    },
+    {
+      "symbol": "HATHWAY",
+      "name": "Hathway Cable & Datacom Limited"
+    },
+    {
+      "symbol": "HAVELLS",
+      "name": "Havells India Limited"
+    },
+    {
+      "symbol": "HCC",
+      "name": "Hindustan Construction Company Limited"
+    },
+    {
+      "symbol": "HCLTECH",
+      "name": "HCL Technologies Limited"
+    },
+    {
+      "symbol": "HDFCBANK",
+      "name": "HDFC Bank Limited"
+    },
+    {
+      "symbol": "HEALTHX",
+      "name": "Health X Platform Limited"
+    },
+    {
+      "symbol": "HESTERBIO",
+      "name": "Hester Biosciences Limited"
+    },
+    {
+      "symbol": "HONDAPOWER",
+      "name": "Honda India Power Products Limited"
+    },
+    {
+      "symbol": "HORIZONIND",
+      "name": "Horizon Industrial Parks Limited"
+    },
+    {
+      "symbol": "HSCL",
+      "name": "Himadri Speciality Chemical Limited"
+    },
+    {
+      "symbol": "HTEL",
+      "name": "Hy-Tech Engineers Limited"
+    },
+    {
+      "symbol": "ICICIBANK",
+      "name": "ICICI Bank Limited"
+    },
+    {
+      "symbol": "IDBI",
+      "name": "IDBI Bank Limited"
+    },
+    {
+      "symbol": "IDEA",
+      "name": "Vodafone Idea Limited"
+    },
+    {
+      "symbol": "IIFL",
+      "name": "IIFL Finance Limited"
+    },
+    {
+      "symbol": "IMFA",
+      "name": "Indian Metals & Ferro Alloys Limited"
+    },
+    {
+      "symbol": "INCRDFIN",
+      "name": "InCred Holdings Limited"
+    },
+    {
+      "symbol": "INDIAMART",
+      "name": "IndiaMART InterMESH Limited"
+    },
+    {
+      "symbol": "INDIANB",
+      "name": "Indian Bank"
+    },
+    {
+      "symbol": "INDIGO",
+      "name": "InterGlobe Aviation Limited"
+    },
+    {
+      "symbol": "INDOTECH",
+      "name": "Indo Tech Transformers Limited"
+    },
+    {
+      "symbol": "INFY",
+      "name": "Infosys Limited"
+    },
+    {
+      "symbol": "INSECTICID",
+      "name": "Insecticides (India) Limited"
+    },
+    {
+      "symbol": "INTEGRIS",
+      "name": "Integris Medtech Limited"
+    },
+    {
+      "symbol": "INTLCONV",
+      "name": "International Conveyors Limited"
+    },
+    {
+      "symbol": "IREDA",
+      "name": "Indian Renewable Energy Development Agency Limited"
+    },
+    {
+      "symbol": "IRFC",
+      "name": "Indian Railway Finance Corporation Limited"
+    },
+    {
+      "symbol": "ITC",
+      "name": "ITC Limited"
+    },
+    {
+      "symbol": "ITCHOTELS",
+      "name": "ITC Hotels Limited"
+    },
+    {
+      "symbol": "JAYBARMARU",
+      "name": "Jay Bharat Maruti Limited"
+    },
+    {
+      "symbol": "JKIL",
+      "name": "J.Kumar Infraprojects Limited"
+    },
+    {
+      "symbol": "JKTYRE",
+      "name": "JK Tyre & Industries Limited"
+    },
+    {
+      "symbol": "JNPR",
+      "name": "Juniper Green Energy Limited"
+    },
+    {
+      "symbol": "JSLL",
+      "name": "Jeena Sikho Lifecare Limited"
+    },
+    {
+      "symbol": "JSWCEMENT",
+      "name": "JSW Cement Limited"
+    },
+    {
+      "symbol": "JUBLFOOD",
+      "name": "Jubilant Foodworks Limited"
+    },
+    {
+      "symbol": "KALYANIFRG",
+      "name": "Kalyani Forge Limited"
+    },
+    {
+      "symbol": "KAYNES",
+      "name": "Kaynes Technology India Limited"
+    },
+    {
+      "symbol": "KIOCL",
+      "name": "KIOCL Limited"
+    },
+    {
+      "symbol": "KNRCON",
+      "name": "KNR Constructions Limited"
+    },
+    {
+      "symbol": "KOTAKBANK",
+      "name": "Kotak Mahindra Bank Limited"
+    },
+    {
+      "symbol": "KPIL",
+      "name": "Kalpataru Projects International Limited"
+    },
+    {
+      "symbol": "KRYSTAL",
+      "name": "Krystal Integrated Services Limited"
+    },
+    {
+      "symbol": "KUNDANMM",
+      "name": "Kundan Minerals and Metals Limited"
+    },
+    {
+      "symbol": "KUSUMGAR",
+      "name": "Kusumgar Limited"
+    },
+    {
+      "symbol": "LOYALTEX",
+      "name": "Loyal Textile Mills Limited"
+    },
+    {
+      "symbol": "LT",
+      "name": "Larsen & Toubro Limited"
+    },
+    {
+      "symbol": "LTIM",
+      "name": "LTIMindtree Limited"
+    },
+    {
+      "symbol": "LTM",
+      "name": "LTM Limited"
+    },
+    {
+      "symbol": "MAHACOAL",
+      "name": "Mahanadi Coalfields Limited"
+    },
+    {
+      "symbol": "MAHAPEXLTD",
+      "name": "Maha Rashtra Apex Corporation Limited"
+    },
+    {
+      "symbol": "MANKIND",
+      "name": "Mankind Pharma Limited"
+    },
+    {
+      "symbol": "MARSONS",
+      "name": "Marsons Limited"
+    },
+    {
+      "symbol": "MARUTI",
+      "name": "Maruti Suzuki India Limited"
+    },
+    {
+      "symbol": "MASTEK",
+      "name": "Mastek Limited"
+    },
+    {
+      "symbol": "MATANGI",
+      "name": "Matangi Rubber Limited"
+    },
+    {
+      "symbol": "MAXESTATES",
+      "name": "Max Estates Limited"
+    },
+    {
+      "symbol": "MAYURUNIQ",
+      "name": "Mayur Uniquoters Ltd"
+    },
+    {
+      "symbol": "METROBRAND",
+      "name": "Metro Brands Limited"
+    },
+    {
+      "symbol": "MINDACORP",
+      "name": "Minda Corporation Limited"
+    },
+    {
+      "symbol": "MITSU",
+      "name": "Mitsu Chem Plast Limited"
+    },
+    {
+      "symbol": "MMTC",
+      "name": "MMTC Limited"
+    },
+    {
+      "symbol": "MODTHREAD",
+      "name": "Modern Threads (India) Limited"
+    },
+    {
+      "symbol": "MOLBIO",
+      "name": "Molbio Diagnostics Limited"
+    },
+    {
+      "symbol": "MOMSBELIEF",
+      "name": "Rays of Belief Limited"
+    },
+    {
+      "symbol": "MOTHERSON",
+      "name": "Samvardhana Motherson International Limited"
+    },
+    {
+      "symbol": "MPSLTD",
+      "name": "MPS Limited"
+    },
+    {
+      "symbol": "MSTCLTD",
+      "name": "Mstc Limited"
+    },
+    {
+      "symbol": "MSUMI",
+      "name": "Motherson Sumi Wiring India Limited"
+    },
+    {
+      "symbol": "NECCLTD",
+      "name": "North Eastern Carrying Corporation Limited"
+    },
+    {
+      "symbol": "NELCAST",
+      "name": "Nelcast Limited"
+    },
+    {
+      "symbol": "NEOGEN",
+      "name": "Neogen Chemicals Limited"
+    },
+    {
+      "symbol": "NH",
+      "name": "Narayana Hrudayalaya Ltd."
+    },
+    {
+      "symbol": "NILAINFRA",
+      "name": "Nila Infrastructures Limited"
+    },
+    {
+      "symbol": "NILASPACES",
+      "name": "Nila Spaces Limited"
+    },
+    {
+      "symbol": "NRAIL",
+      "name": "N R Agarwal Industries Limited"
+    },
+    {
+      "symbol": "NTPC",
+      "name": "NTPC Limited"
+    },
+    {
+      "symbol": "NTPCGREEN",
+      "name": "NTPC Green Energy Limited"
+    },
+    {
+      "symbol": "NYKAA",
+      "name": "FSN E-Commerce Ventures Limited"
+    },
+    {
+      "symbol": "OBCL",
+      "name": "OBCL Limited"
+    },
+    {
+      "symbol": "OMAXE",
+      "name": "Omaxe Limited"
+    },
+    {
+      "symbol": "OMFREIGHT",
+      "name": "Om Freight Forwarders Limited"
+    },
+    {
+      "symbol": "OMNI",
+      "name": "Omnitech Engineering Limited"
+    },
+    {
+      "symbol": "ONESOURCE",
+      "name": "Onesource Specialty Pharma Limited"
+    },
+    {
+      "symbol": "ORICONENT",
+      "name": "Oricon Enterprises Limited"
+    },
+    {
+      "symbol": "PANACEABIO",
+      "name": "Panacea Biotec Limited"
+    },
+    {
+      "symbol": "PARKHOSPS",
+      "name": "Park Medi World Limited"
+    },
+    {
+      "symbol": "PATANJALI",
+      "name": "Patanjali Foods Limited"
+    },
+    {
+      "symbol": "PAVNAIND",
+      "name": "Pavna Industries Limited"
+    },
+    {
+      "symbol": "PERSISTENT",
+      "name": "Persistent Systems Limited"
+    },
+    {
+      "symbol": "PIIND",
+      "name": "PI Industries Limited"
+    },
+    {
+      "symbol": "PNGJL",
+      "name": "P N Gadgil Jewellers Limited"
+    },
+    {
+      "symbol": "POKARNA",
+      "name": "Pokarna Limited"
+    },
+    {
+      "symbol": "POLICYBZR",
+      "name": "PB Fintech Limited"
+    },
+    {
+      "symbol": "POONAWALLA",
+      "name": "Poonawalla Fincorp Limited"
+    },
+    {
+      "symbol": "PPAP",
+      "name": "PPAP Automotive Limited"
+    },
+    {
+      "symbol": "PRAJIND",
+      "name": "Praj Industries Limited"
+    },
+    {
+      "symbol": "PRANAV",
+      "name": "Pranav Constructions Limited"
+    },
+    {
+      "symbol": "PRESTIGE",
+      "name": "Prestige Estates Projects Limited"
+    },
+    {
+      "symbol": "PRICOLLTD",
+      "name": "Pricol Limited"
+    },
+    {
+      "symbol": "PRSMJOHNSN",
+      "name": "Prism Johnson Limited"
+    },
+    {
+      "symbol": "RAMKY",
+      "name": "Ramky Infrastructure Limited"
+    },
+    {
+      "symbol": "RBA",
+      "name": "Restaurant Brands Asia Limited"
+    },
+    {
+      "symbol": "RELIANCE",
+      "name": "Reliance Industries Limited"
+    },
+    {
+      "symbol": "RHIM",
+      "name": "RHI MAGNESITA INDIA LIMITED"
+    },
+    {
+      "symbol": "RKDL",
+      "name": "Ravi Kumar Distilleries Limited"
+    },
+    {
+      "symbol": "RKFORGE",
+      "name": "Ramkrishna Forgings Limited"
+    },
+    {
+      "symbol": "RML",
+      "name": "Rane (Madras) Limited"
+    },
+    {
+      "symbol": "RNBDENIMS",
+      "name": "R&B Denims Limited"
+    },
+    {
+      "symbol": "RPTECH",
+      "name": "Rashi Peripherals Limited"
+    },
+    {
+      "symbol": "RSWM",
+      "name": "RSWM Limited"
+    },
+    {
+      "symbol": "RUDRA",
+      "name": "Rudra Global Infra Products Limited"
+    },
+    {
+      "symbol": "SAKHTISUG",
+      "name": "Sakthi Sugars Limited"
+    },
+    {
+      "symbol": "SAMBHV",
+      "name": "Sambhv Steel Tubes Limited"
+    },
+    {
+      "symbol": "SAMMAANCAP",
+      "name": "Sammaan Capital Limited"
+    },
+    {
+      "symbol": "SANDHAR",
+      "name": "Sandhar Technologies Limited"
+    },
+    {
+      "symbol": "SARLAPOLY",
+      "name": "Sarla Performance Fibers Limited"
+    },
+    {
+      "symbol": "SBILIFE",
+      "name": "SBI Life Insurance Company Limited"
+    },
+    {
+      "symbol": "SBIN",
+      "name": "State Bank of India"
+    },
+    {
+      "symbol": "SDBL",
+      "name": "Som Distilleries & Breweries Limited"
+    },
+    {
+      "symbol": "SFCTECH",
+      "name": "SFC Environmental Technologies Limited"
+    },
+    {
+      "symbol": "SHAH",
+      "name": "Shah Metacorp Limited"
+    },
+    {
+      "symbol": "SHALPAINTS",
+      "name": "Shalimar Paints Limited"
+    },
+    {
+      "symbol": "SHANKARA",
+      "name": "Shankara Building Products Limited"
+    },
+    {
+      "symbol": "SHIVATEX",
+      "name": "Shiva Texyarn Limited"
+    },
+    {
+      "symbol": "SHIVAUM",
+      "name": "Shiv Aum Steels Limited"
+    },
+    {
+      "symbol": "SHREDIGCEM",
+      "name": "Shree Digvijay Cement Co.Ltd"
+    },
+    {
+      "symbol": "SHUKRAMED",
+      "name": "Shukra Medtech Limited"
+    },
+    {
+      "symbol": "SIEMENS",
+      "name": "Siemens Limited"
+    },
+    {
+      "symbol": "SILLVERTON",
+      "name": "Sillverton Industries Limited"
+    },
+    {
+      "symbol": "SIS",
+      "name": "SIS LIMITED"
+    },
+    {
+      "symbol": "SMT",
+      "name": "Sahajanand Medical Technologies Limited"
+    },
+    {
+      "symbol": "SOLARA",
+      "name": "Solara Active Pharma Sciences Limited"
+    },
+    {
+      "symbol": "SOMANYCERA",
+      "name": "Somany Ceramics Limited"
+    },
+    {
+      "symbol": "SPANDANA",
+      "name": "Spandana Sphoorty Financial Limited"
+    },
+    {
+      "symbol": "SPORTKING",
+      "name": "Sportking India Limited"
+    },
+    {
+      "symbol": "SREEL",
+      "name": "Sreeleathers Limited"
+    },
+    {
+      "symbol": "SRIT",
+      "name": "SRIT India Limited"
+    },
+    {
+      "symbol": "SRPL",
+      "name": "Shree Ram Proteins Limited"
+    },
+    {
+      "symbol": "STEAMHOUSE",
+      "name": "Steamhouse India Limited"
+    },
+    {
+      "symbol": "STLTECH",
+      "name": "Sterlite Technologies Limited"
+    },
+    {
+      "symbol": "STYL",
+      "name": "Seshaasai Technologies Limited"
+    },
+    {
+      "symbol": "SUDARCOLOR",
+      "name": "Sudarshan Colorants India Limited"
+    },
+    {
+      "symbol": "SUDARSCHEM",
+      "name": "Sudarshan Chemical Industries Limited"
+    },
+    {
+      "symbol": "SUNPHARMA",
+      "name": "Sun Pharmaceutical Industries Limited"
+    },
+    {
+      "symbol": "SUNSHINE",
+      "name": "Sunshine Pictures Limited"
+    },
+    {
+      "symbol": "SURYODAY",
+      "name": "Suryoday Small Finance Bank Limited"
+    },
+    {
+      "symbol": "SWARA",
+      "name": "Swara Baby Products Limited"
+    },
+    {
+      "symbol": "SWSOLAR",
+      "name": "Sterling and Wilson Renewable Energy Limited"
+    },
+    {
+      "symbol": "TARACHAND",
+      "name": "Tara Chand InfraLogistic Solutions Limited"
+    },
+    {
+      "symbol": "TASTYBITE",
+      "name": "Tasty Bite Eatables Limited"
+    },
+    {
+      "symbol": "TATAPOWER",
+      "name": "Tata Power Company Limited"
+    },
+    {
+      "symbol": "TBOTEK",
+      "name": "TBO Tek Limited"
+    },
+    {
+      "symbol": "TCS",
+      "name": "Tata Consultancy Services Limited"
+    },
+    {
+      "symbol": "TECHM",
+      "name": "Tech Mahindra Limited"
+    },
+    {
+      "symbol": "THEINVEST",
+      "name": "The Investment Trust Of India Limited"
+    },
+    {
+      "symbol": "THOMASCOOK",
+      "name": "Thomas Cook  (India)  Limited"
+    },
+    {
+      "symbol": "TIRUPATIFL",
+      "name": "Tirupati Forge Limited"
+    },
+    {
+      "symbol": "TITAN",
+      "name": "Titan Company Limited"
+    },
+    {
+      "symbol": "TRENT",
+      "name": "Trent Limited"
+    },
+    {
+      "symbol": "TRIDENT",
+      "name": "Trident Limited"
+    },
+    {
+      "symbol": "TRUALT",
+      "name": "TruAlt Bioenergy Limited"
+    },
+    {
+      "symbol": "UDS",
+      "name": "Updater Services Limited"
+    },
+    {
+      "symbol": "UFBL",
+      "name": "United Foodbrands Limited"
+    },
+    {
+      "symbol": "UGROCAP",
+      "name": "Ugro Capital Limited"
+    },
+    {
+      "symbol": "ULTRACEMCO",
+      "name": "UltraTech Cement Limited"
+    },
+    {
+      "symbol": "UNIONBANK",
+      "name": "Union Bank of India"
+    },
+    {
+      "symbol": "UNIVCABLES",
+      "name": "Universal Cables Limited"
+    },
+    {
+      "symbol": "UNOMINDA",
+      "name": "UNO Minda Limited"
+    },
+    {
+      "symbol": "USHAMART",
+      "name": "Usha Martin Limited"
+    },
+    {
+      "symbol": "VAML",
+      "name": "Vedanta Aluminium Metal Limited"
+    },
+    {
+      "symbol": "VARMORA",
+      "name": "Varmora Granito Limited"
+    },
+    {
+      "symbol": "VENUSPIPES",
+      "name": "Venus Pipes & Tubes Limited"
+    },
+    {
+      "symbol": "VERITASFIN",
+      "name": "Veritas Finance Limited"
+    },
+    {
+      "symbol": "VIPIND",
+      "name": "VIP Industries Limited"
+    },
+    {
+      "symbol": "VISACHROME",
+      "name": "VISA Chrome Limited"
+    },
+    {
+      "symbol": "VIYASH",
+      "name": "Viyash Scientific Limited"
+    },
+    {
+      "symbol": "VMM",
+      "name": "Vishal Mega Mart Limited"
+    },
+    {
+      "symbol": "WAAREERTL",
+      "name": "Waaree Renewable Technologies Limited"
+    },
+    {
+      "symbol": "WIPRO",
+      "name": "Wipro Limited"
+    },
+    {
+      "symbol": "WORTHPERI",
+      "name": "Worth Peripherals Limited"
+    },
+    {
+      "symbol": "WSTCSTPAPR",
+      "name": "West Coast Paper Mills Limited"
+    },
+    {
+      "symbol": "ZENSARTECH",
+      "name": "Zensar Technologies Limited"
+    },
+    {
+      "symbol": "ZIMLAB",
+      "name": "Zim Laboratories Limited"
+    },
+    {
+      "symbol": "ZOMATO",
+      "name": "Eternal Limited"
+    },
+    {
+      "symbol": "ZYDUSLIFE",
+      "name": "Zydus Lifesciences Limited"
+    }
   ]
 }
