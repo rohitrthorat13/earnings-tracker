@@ -13,6 +13,7 @@ Outputs:
 
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import io
 import json
@@ -32,6 +33,11 @@ COMPANIES_FILE = DATA_DIR / "companies.json"
 
 PIPEWORX_URL = os.environ.get("PIPEWORX_MCP_URL", "https://gateway.pipeworx.io/nse-india/mcp")
 PIPEWORX_API_KEY = os.environ.get("PIPEWORX_API_KEY", "").strip()
+NSE_EQUITY_CSV_URL = os.environ.get(
+    "NSE_EQUITY_CSV_URL",
+    "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv",
+)
+MASTER_REFRESH_HOURS = 24
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 # Max age (days) to retain past events and look ahead for upcoming ones.
@@ -364,6 +370,44 @@ def load_json(path: Path, default: Any) -> Any:
     return default
 
 
+def should_refresh_master(companies_data: dict[str, Any], now_ist: dt.datetime) -> bool:
+    """Refresh NSE EQUITY_L.csv if missing, small (<500 rows), or older than 24 hours."""
+    count = len(companies_data.get("companies", []))
+    if count < 500:
+        return True
+    last_raw = companies_data.get("masterUpdatedAt") or ""
+    if not last_raw:
+        return True
+    try:
+        last_dt = dt.datetime.fromisoformat(last_raw)
+        if last_dt.tzinfo is None:
+            last_dt = last_dt.replace(tzinfo=IST)
+        age_hours = (now_ist - last_dt).total_seconds() / 3600.0
+        return age_hours >= MASTER_REFRESH_HOURS
+    except Exception:
+        return True
+
+
+def fetch_nse_equity_master() -> dict[str, dict[str, str]]:
+    """Fetch full NSE listed equity directory (~2,600+ companies) from official EQUITY_L.csv."""
+    resp = requests.get(
+        NSE_EQUITY_CSV_URL,
+        headers={"User-Agent": "Mozilla/5.0"},
+        timeout=30,
+    )
+    resp.raise_for_status()
+    reader = csv.DictReader(io.StringIO(resp.text))
+    master: dict[str, dict[str, str]] = {}
+    for row in reader:
+        # Strip whitespace from CSV header names (NSE sometimes pads columns).
+        norm = {(k or "").strip().upper(): (v or "").strip() for k, v in row.items()}
+        symbol = norm.get("SYMBOL", "").upper()
+        name = norm.get("NAME OF COMPANY", "") or symbol
+        if symbol:
+            master[symbol] = {"symbol": symbol, "name": name}
+    return master
+
+
 def save_json(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -393,6 +437,18 @@ def main() -> int:
     companies_by_sym: dict[str, dict[str, str]] = {
         c["symbol"]: c for c in companies_data.get("companies", []) if c.get("symbol")
     }
+    master_updated_at = companies_data.get("masterUpdatedAt") or ""
+
+    if should_refresh_master(companies_data, now_ist):
+        print(f"Refreshing full NSE equity directory from {NSE_EQUITY_CSV_URL} ...")
+        try:
+            master = fetch_nse_equity_master()
+            if master:
+                companies_by_sym.update(master)
+                master_updated_at = now_ist.isoformat(timespec="seconds")
+                print(f"  Loaded {len(master)} listed equities from NSE master CSV.")
+        except Exception as exc:
+            print(f"  [warn] NSE master CSV refresh failed (keeping existing list): {exc}", file=sys.stderr)
 
     new_count = 0
     for ann in announcements:
@@ -473,7 +529,15 @@ def main() -> int:
     save_json(EARNINGS_FILE, earnings_payload)
 
     sorted_companies = sorted(companies_by_sym.values(), key=lambda c: c["symbol"])
-    save_json(COMPANIES_FILE, {"updatedAt": now_ist.isoformat(timespec="seconds"), "companies": sorted_companies})
+    save_json(
+        COMPANIES_FILE,
+        {
+            "updatedAt": now_ist.isoformat(timespec="seconds"),
+            "masterUpdatedAt": master_updated_at,
+            "companyCount": len(sorted_companies),
+            "companies": sorted_companies,
+        },
+    )
 
     print(f"Done. Added {new_count} new events; total stored={len(kept_events)}, companies={len(sorted_companies)}.")
     return 0
