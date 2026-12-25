@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-25T20:55:38+05:30",
+  "updatedAt": "2026-12-26T02:33:28+05:30",
   "source": "NSE India via Pipeworx MCP",
   "refreshIntervalMinutes": 60,
-  "eventCount": 16,
+  "eventCount": 17,
   "events": [
     {
       "id": "106897432",
@@ -35,6 +35,22 @@
       "notes": "Check PDF for meeting details.",
       "filedDate": "2026-12-23",
       "filedTimeIst": "19:35:27"
+    },
+    {
+      "id": "106898597",
+      "symbol": "ACE",
+      "company": "Action Construction Equipment Limited",
+      "isin": "INE731H01025",
+      "type": "EARNINGS_CALL",
+      "eventDate": "2026-12-29",
+      "eventTime": "04:00 PM IST",
+      "platform": "Schedule",
+      "registrationUrl": "",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/ACE_25122026210729_Investor_Meet_-29122026.pdf",
+      "summary": "Action Construction Equipment Limited has informed the Exchange about Schedule of meet",
+      "notes": "",
+      "filedDate": "2026-12-25",
+      "filedTimeIst": "21:07:57"
     },
     {
       "id": "106898586",
