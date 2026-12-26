@@ -2,16 +2,17 @@
 """
 Hourly NSE corporate announcement fetcher, event-calendar merger & PDF parser.
 
-Sources:
-  1. Pipeworx NSE MCP (`nse_announcements`) — 1 API call/hour on normal days
-     (auto-splits into single-day calls only if near the 300-row cap, or when
-     LOOKBACK_DAYS > 1 / BACKFILL_WATCHLIST=1 is triggered manually).
-  2. NSE Event Calendar (`api/event-calendar`) — best-effort 60-day lookahead
-     for announced financial result dates (non-fatal if blocked by Akamai).
-  3. NSE EQUITY_L.csv — full listed equity directory refreshed every 24h.
+Strictly tracks ONLY:
+  1. Upcoming Result Dates (Board Meeting intimations for financial results + NSE Event Calendar)
+  2. Quarterly / Financial Results Earnings Calls
+  3. Acquisition / M&A related investor conference calls
+
+Everything else (routine 1-on-1 / group investor meetings, broker conferences,
+plant visits, transcripts, recordings, outcomes, newspaper publications, etc.)
+is ignored and pruned automatically.
 
 Outputs:
-  data/earnings.json   Rolling upcoming result dates + earnings call intimations
+  data/earnings.json   Rolling upcoming result dates + earnings/acquisition calls
   data/companies.json  Cumulative searchable NSE company directory
 """
 
@@ -59,9 +60,11 @@ SYMBOL_ALIASES = {
     "HCLT": "HCLTECH",
 }
 
-CALL_KEYWORDS = (
+# Stage-1 pre-PDF candidates for calls (narrowed strictly in Stage-2 after parsing PDF).
+CALL_CANDIDATE_KEYWORDS = (
     "analyst",
     "investor meet",
+    "investor call",
     "con. call",
     "concall",
     "conference call",
@@ -72,7 +75,7 @@ CALL_KEYWORDS = (
     "diamondpass",
 )
 
-# Deliberately excludes generic "held on" (which matches "to be held on ...").
+# Always skip post-event filings & non-call disclosures.
 SKIP_CALL_KEYWORDS = (
     "transcript",
     "recording",
@@ -85,6 +88,69 @@ SKIP_CALL_KEYWORDS = (
     "already held on",
     "summary of proceedings",
     "presentation submitted",
+    "investor presentation",
+    "earnings presentation",
+)
+
+# Routine non-result meeting signals (used to reject 1-on-1 / broker meets).
+ROUTINE_MEET_KEYWORDS = (
+    "1-on-1",
+    "1 on 1",
+    "one-on-one",
+    "one on one",
+    "non-deal roadshow",
+    "non deal roadshow",
+    "plant visit",
+    "site visit",
+    "factory visit",
+    "broker conference",
+    "institutional investor conference",
+    "annual investor conference",
+    "investor day",
+    "analyst day",
+    "capital markets day",
+    "physical meeting",
+    "in-person meeting",
+    "group meeting",
+)
+
+# Stage-2 strict signals for Quarterly / Financial Results Earnings Calls.
+QUARTERLY_CALL_PATTERNS = (
+    re.compile(r"\bearnings?\s+(?:conference\s+|con[\.\s]*)?call\b", re.IGNORECASE),
+    re.compile(r"\bearning\s*call\b", re.IGNORECASE),
+    re.compile(r"\bresults?\s+(?:conference\s+|con[\.\s]*)?call\b", re.IGNORECASE),
+    re.compile(r"\bpost[\s\-]*results?\s+(?:conference\s+|con[\.\s]*)?call\b", re.IGNORECASE),
+    re.compile(r"\bfinancial\s+results?\b", re.IGNORECASE),
+    re.compile(r"\bun-?audited\s+(?:standalone|consolidated|financial)\b", re.IGNORECASE),
+    re.compile(r"\baudited\s+(?:standalone|consolidated|financial)\s+results?\b", re.IGNORECASE),
+    re.compile(r"\b(?:q[1-4]|h[1-2])\s*(?:fy\s*\d{2,4}|\d{2,4})?\s*(?:earnings?|results?|financial|performance|concall|conference\s+call)\b", re.IGNORECASE),
+    re.compile(r"\b(?:quarter|half[\s\-]*year|nine\s+months?|year)\s+(?:ended|ending)\b", re.IGNORECASE),
+    re.compile(r"\bdiscuss\s+(?:the\s+)?(?:financial\s+performance|operational\s+and\s+financial|quarterly\s+performance)\b", re.IGNORECASE),
+)
+
+# Stage-2 strict signals for Acquisition / M&A related calls.
+ACQUISITION_CALL_PATTERNS = (
+    re.compile(r"\bacquisition\b", re.IGNORECASE),
+    re.compile(r"\bacquir(?:e|ing|ed)\b", re.IGNORECASE),
+    re.compile(r"\bmerger\b", re.IGNORECASE),
+    re.compile(r"\bdemerger\b", re.IGNORECASE),
+    re.compile(r"\bamalgamation\b", re.IGNORECASE),
+    re.compile(r"\bscheme\s+of\s+arrangement\b", re.IGNORECASE),
+    re.compile(r"\bdivestment\b", re.IGNORECASE),
+    re.compile(r"\bslump\s+sale\b", re.IGNORECASE),
+    re.compile(r"\bbuyout\b", re.IGNORECASE),
+    re.compile(r"\bstake\s+(?:purchase|sale|acquisition)\b", re.IGNORECASE),
+    re.compile(r"\bstrategic\s+(?:acquisition|investment|transaction)\b", re.IGNORECASE),
+    re.compile(r"\bbusiness\s+transfer\b", re.IGNORECASE),
+    re.compile(r"\btakeover\b", re.IGNORECASE),
+    re.compile(r"\bm\s*&\s*a\b", re.IGNORECASE),
+)
+
+# Must also confirm an acquisition filing is actually an investor/analyst call (not a routine M&A press release).
+CALL_CONFIRM_RE = re.compile(
+    r"\b(conference\s+call|con[\.\s]*call|concall|investor\s+call|analyst\s+call|"
+    r"earnings\s+call|webinar|dial[\s\-]*in|diamond\s*pass|choruscall|zoom\.us)\b",
+    re.IGNORECASE,
 )
 
 RESULT_INTIMATION_KEYWORDS = (
@@ -116,25 +182,6 @@ SKIP_RESULT_KEYWORDS = (
     "integrated filing",
     "corrigendum to financial results",
     "statement of deviation",
-)
-
-QUARTERLY_CALL_KEYWORDS = (
-    "earnings call",
-    "earnings conference",
-    "results call",
-    "financial result",
-    "q1", "q2", "q3", "q4",
-    "h1", "h2",
-    "fy26", "fy27", "fy28",
-    "quarter ended",
-    "quarter ending",
-    "nine months",
-    "half year",
-    "half-year",
-    "diamondpass",
-    "diamond pass",
-    "choruscall",
-    "zoom.us/webinar",
 )
 
 URL_RE = re.compile(r"https?://[^\s\)\]>\"',;]+", re.IGNORECASE)
@@ -264,7 +311,7 @@ class PipeworxClient:
             "params": {
                 "protocolVersion": "2025-03-26",
                 "capabilities": {},
-                "clientInfo": {"name": "earnings-tracker-fetcher", "version": "2.0.0"},
+                "clientInfo": {"name": "earnings-tracker-fetcher", "version": "2.1.0"},
             },
         }
         self._req_id += 1
@@ -392,6 +439,7 @@ def fetch_nse_event_calendar(
             "company": company,
             "isin": "",
             "type": "RESULT_DATE",
+            "callKind": "",
             "isQuarterlyCall": False,
             "eventDate": iso_date,
             "eventTime": "",
@@ -554,19 +602,31 @@ def extract_event_time(text: str, summary: str = "") -> str | None:
     return None
 
 
-def classify_announcement(ann: dict[str, Any]) -> list[str]:
-    """Return list containing 'EARNINGS_CALL' and/or 'RESULT_DATE' (supports combined filings)."""
+def classify_announcement_candidates(ann: dict[str, Any]) -> list[str]:
+    """
+    Stage-1 pre-PDF candidate filter.
+    Returns candidate event types ('EARNINGS_CALL' and/or 'RESULT_DATE').
+    Call candidates are then strictly validated post-PDF by classify_call_kind().
+    """
     cat = (ann.get("category") or "").lower()
     summary = (ann.get("summary") or "").lower()
     combined = f"{cat} {summary}"
     types: list[str] = []
 
-    is_call = (
+    is_call_candidate = (
         any(k in cat for k in ("analyst", "investor meet", "con. call"))
-        or any(k in summary for k in CALL_KEYWORDS)
+        or any(k in summary for k in CALL_CANDIDATE_KEYWORDS)
     )
-    if is_call and not any(sk in combined for sk in SKIP_CALL_KEYWORDS):
-        types.append("EARNINGS_CALL")
+    if is_call_candidate and not any(sk in combined for sk in SKIP_CALL_KEYWORDS):
+        # Skip obvious routine 1-on-1 / conference meets right away if summary explicitly says so
+        # and does not mention earnings/results or acquisition/M&A.
+        has_routine = any(rk in summary for rk in ROUTINE_MEET_KEYWORDS)
+        has_special = (
+            any(p.search(summary) for p in QUARTERLY_CALL_PATTERNS)
+            or any(p.search(summary) for p in ACQUISITION_CALL_PATTERNS)
+        )
+        if not (has_routine and not has_special):
+            types.append("EARNINGS_CALL")
 
     is_bm_intimation = (
         "board meeting" in cat
@@ -580,23 +640,94 @@ def classify_announcement(ann: dict[str, Any]) -> list[str]:
     return types
 
 
-def is_quarterly_earnings_call(summary: str, text: str, reg_url: str | None) -> bool:
-    """Distinguish quarterly results calls from routine 1-on-1 broker meetings."""
-    hay = f"{summary} {text[:2500]} {reg_url or ''}".lower()
-    if any(k in hay for k in QUARTERLY_CALL_KEYWORDS):
-        return True
-    if "1-on-1" in hay or "one-on-one" in hay or "one on one" in hay:
-        return False
-    return bool(reg_url)
+def classify_call_kind(
+    summary: str,
+    text: str,
+    pdf_url: str,
+    reg_url: str | None,
+    is_scanned: bool = False,
+) -> str | None:
+    """
+    Stage-2 strict post-PDF gatekeeper for call filings.
+    Returns:
+      - 'QUARTERLY'   -> Quarterly / H1 / FY financial results earnings call
+      - 'ACQUISITION' -> Acquisition / merger / demerger / M&A investor call
+      - None          -> Routine 1-on-1 / broker meet / unrelated filing (IGNORE)
+    """
+    filename = (pdf_url or "").rsplit("/", 1)[-1]
+    # Replace underscores/hyphens in PDF filename so regex word boundaries match (e.g. IntimationofEarningCall_sd.pdf)
+    filename_clean = re.sub(r"[_\-]+", " ", filename)
+    body = text[:4000]
+    hay = f"{summary}\n{filename_clean}\n{body}"
+    hay_lower = hay.lower()
+
+    # Reject post-event transcripts / recordings / outcomes discovered inside PDF text.
+    if any(sk in f"{summary} {filename_clean}".lower() for sk in SKIP_CALL_KEYWORDS):
+        return None
+    if re.search(r"\b(transcript\s+of|audio\s+recording\s+of|video\s+recording\s+of)\b", body[:1200], re.IGNORECASE):
+        return None
+
+    has_quarterly = any(p.search(hay) for p in QUARTERLY_CALL_PATTERNS) or (
+        "earningcall" in filename.lower() or "earningscall" in filename.lower() or "resultscall" in filename.lower()
+    )
+    has_acquisition = any(p.search(hay) for p in ACQUISITION_CALL_PATTERNS)
+    has_call_confirm = bool(reg_url) or bool(CALL_CONFIRM_RE.search(hay))
+
+    # 1. Quarterly / financial results earnings call
+    if has_quarterly:
+        # Guard against a routine 1-on-1 broker meet letter whose footer mentions "quarterly results"
+        # without being an actual earnings/conference call.
+        is_routine_only = any(rk in hay_lower for rk in ROUTINE_MEET_KEYWORDS) and not has_call_confirm
+        if not is_routine_only:
+            return "QUARTERLY"
+
+    # 2. Acquisition / M&A call (must also look like a call/webinar, not a plain Reg 30 acquisition press release)
+    if has_acquisition and has_call_confirm:
+        return "ACQUISITION"
+
+    # 3. Scanned-PDF fallback: if PDF has almost no extractable text, keep ONLY if it has a
+    # direct public webinar/DiamondPass registration link AND does not look like a routine meet.
+    if is_scanned and reg_url:
+        reg_lower = reg_url.lower()
+        is_public_call_link = any(d in reg_lower for d in ("diamondpass", "choruscall", "zoom.us/webinar"))
+        if is_public_call_link and not any(rk in f"{summary} {filename_clean}".lower() for rk in ROUTINE_MEET_KEYWORDS):
+            return "ACQUISITION" if has_acquisition else "QUARTERLY"
+
+    return None
 
 
 def is_false_positive_existing(ev: dict[str, Any]) -> bool:
-    """Clean out previously stored newspaper ads or outcome rows from older versions."""
-    if ev.get("type") == "RESULT_DATE":
+    """
+    Prune previously stored records that no longer match the strict policy:
+      - Newspaper ads / board meeting outcomes under RESULT_DATE
+      - Routine non-result investor meetings (e.g., 1-on-1s, broker conferences) under EARNINGS_CALL
+    """
+    ev_type = ev.get("type")
+    if ev_type == "RESULT_DATE":
         hay = f"{ev.get('summary', '')} {ev.get('notes', '')} {ev.get('pdfUrl', '')}".lower()
         if any(k in hay for k in ("newspaper", "publication of", "bm_outcome", "outcome filing")):
             return True
-    return False
+        return False
+
+    if ev_type == "EARNINGS_CALL":
+        existing_kind = (ev.get("callKind") or "").upper()
+        if existing_kind in ("QUARTERLY", "ACQUISITION"):
+            return False
+        # Re-classify legacy records that didn't have callKind yet.
+        inferred = classify_call_kind(
+            summary=ev.get("summary") or "",
+            text=ev.get("notes") or "",
+            pdf_url=ev.get("pdfUrl") or "",
+            reg_url=ev.get("registrationUrl") or None,
+            is_scanned=False,
+        )
+        if inferred is None:
+            return True
+        ev["callKind"] = inferred
+        ev["isQuarterlyCall"] = inferred == "QUARTERLY"
+        return False
+
+    return True
 
 
 def load_json(path: Path, default: Any) -> Any:
@@ -730,7 +861,7 @@ def main() -> int:
     today = now_ist.date()
     today_iso = today.isoformat()
 
-    print(f"[{now_ist.isoformat()}] Starting EarningsPulse sync ...")
+    print(f"[{now_ist.isoformat()}] Starting Earnings Tracker sync ...")
     client = PipeworxClient(PIPEWORX_URL, PIPEWORX_API_KEY)
 
     try:
@@ -745,22 +876,21 @@ def main() -> int:
     events_by_id: dict[str, dict[str, Any]] = {}
     existing_pdf_keys: set[tuple[str, str, str]] = set()
     existing_result_dates: set[tuple[str, str]] = set()
+    pruned_existing = 0
 
     for ev in existing_data.get("events", []):
         if not ev.get("id") or is_false_positive_existing(ev):
+            pruned_existing += 1
             continue
         ev["symbol"] = normalize_symbol(ev.get("symbol", ""))
-        if "isQuarterlyCall" not in ev:
-            ev["isQuarterlyCall"] = (
-                is_quarterly_earnings_call(ev.get("summary", ""), ev.get("notes", ""), ev.get("registrationUrl"))
-                if ev.get("type") == "EARNINGS_CALL"
-                else False
-            )
         events_by_id[ev["id"]] = ev
         if ev.get("pdfUrl"):
             existing_pdf_keys.add((ev["symbol"], ev["type"], ev["pdfUrl"]))
         if ev.get("type") == "RESULT_DATE" and ev.get("eventDate") and ev.get("pdfUrl"):
             existing_result_dates.add((ev["symbol"], ev["eventDate"]))
+
+    if pruned_existing:
+        print(f"Pruned {pruned_existing} non-result / routine investor meeting record(s) from existing feed.")
 
     companies_data = load_json(COMPANIES_FILE, {"companies": []})
     companies_by_sym: dict[str, dict[str, str]] = {
@@ -782,6 +912,7 @@ def main() -> int:
             print(f"  [warn] NSE master CSV refresh failed (keeping existing list): {exc}", file=sys.stderr)
 
     new_count = 0
+    ignored_meets = 0
     pdf_cache: dict[str, tuple[str, list[str], bool]] = {}
 
     for ann in announcements:
@@ -790,7 +921,7 @@ def main() -> int:
         if symbol:
             companies_by_sym[symbol] = {"symbol": symbol, "name": company}
 
-        event_types = classify_announcement(ann)
+        event_types = classify_announcement_candidates(ann)
         if not event_types:
             continue
 
@@ -809,18 +940,32 @@ def main() -> int:
                 continue
 
             if pdf_url not in pdf_cache:
-                print(f"  + [{event_type}] {symbol}: parsing {pdf_url}")
                 pdf_cache[pdf_url] = download_and_parse_pdf(pdf_url)
             text, uris, is_scanned = pdf_cache[pdf_url]
 
             reg_url = pick_registration_url(uris) if event_type == "EARNINGS_CALL" else None
+            call_kind = ""
+
+            if event_type == "EARNINGS_CALL":
+                call_kind = classify_call_kind(
+                    summary=summary,
+                    text=text,
+                    pdf_url=pdf_url,
+                    reg_url=reg_url,
+                    is_scanned=is_scanned,
+                ) or ""
+                if not call_kind:
+                    ignored_meets += 1
+                    continue
+
+            print(f"  + [{event_type}{f':{call_kind}' if call_kind else ''}] {symbol}: {pdf_url}")
+
             event_date = extract_event_date(text, filing_date, summary=summary)
             event_time = extract_event_time(text, summary=summary)
-            platform = detect_platform(reg_url, f"{summary} {text[:2000]}") if event_type == "EARNINGS_CALL" else "Board Meeting"
-            quarterly_flag = (
-                is_quarterly_earnings_call(summary, text, reg_url)
+            platform = (
+                detect_platform(reg_url, f"{summary} {text[:2000]}")
                 if event_type == "EARNINGS_CALL"
-                else False
+                else "Board Meeting"
             )
 
             note_parts: list[str] = []
@@ -841,7 +986,8 @@ def main() -> int:
                 "company": company,
                 "isin": ann.get("isin") or "",
                 "type": event_type,
-                "isQuarterlyCall": quarterly_flag,
+                "callKind": call_kind,
+                "isQuarterlyCall": call_kind == "QUARTERLY",
                 "eventDate": event_date or "",
                 "eventTime": event_time or "",
                 "platform": platform,
@@ -909,8 +1055,9 @@ def main() -> int:
     )
 
     print(
-        f"Done. Added {new_count} filing(s) + {evcal_added} calendar date(s); "
-        f"total stored={len(kept_events)}, companies={len(sorted_companies)}."
+        f"Done. Added {new_count} filing(s) + {evcal_added} calendar date(s), "
+        f"ignored {ignored_meets} routine meet(s); total stored={len(kept_events)}, "
+        f"companies={len(sorted_companies)}."
     )
     return 0
 
