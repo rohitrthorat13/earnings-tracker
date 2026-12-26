@@ -663,4 +663,908 @@
     </section>
 
     <section class="controls">
-      <div class="tabs" role="tablist" aria-label="Filt
+      <div class="tabs" role="tablist" aria-label="Filter filings">
+        <button class="tab active" data-tab="WATCHLIST" role="tab" aria-selected="true" type="button">Watchlist</button>
+        <button class="tab" data-tab="CALLS" role="tab" aria-selected="false" type="button">Earnings Calls</button>
+        <button class="tab" data-tab="RESULTS" role="tab" aria-selected="false" type="button">Results</button>
+        <button class="tab" data-tab="ALL" role="tab" aria-selected="false" type="button">All Market</button>
+      </div>
+
+      <div class="filters-right">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input class="input" id="searchInput" type="search" placeholder="Search symbol, company, platform…" />
+        </div>
+        <button class="btn btn-sm" id="quarterlyOnlyBtn" type="button" title="Hide routine 1-on-1 broker meetings">Results Calls Only</button>
+        <select id="sortSelect" aria-label="Sort filings">
+          <option value="SOONEST">Soonest Event</option>
+          <option value="RECENT">Recently Filed</option>
+        </select>
+        <button class="btn btn-sm" id="viewToggleBtn" type="button" title="Switch between Cards and Table view">Table View</button>
+        <button class="btn btn-sm" id="csvBtn" type="button" title="Export visible events as CSV">Export CSV</button>
+      </div>
+    </section>
+
+    <div class="meta-row">
+      <span id="countMeta">Loading events…</span>
+      <span id="sourceMeta">Feed updates hourly via GitHub Actions</span>
+    </div>
+
+    <section id="contentArea"></section>
+  </main>
+
+  <footer>
+    <span>Informational use only — verify dates, times &amp; links on official exchange filings.</span>
+    <span>DiamondPass™ links require a quick manual CAPTCHA in your browser.</span>
+  </footer>
+
+  <!-- Watchlist Drawer -->
+  <div class="overlay" id="drawerOverlay"></div>
+  <aside class="drawer" id="watchlistDrawer" aria-label="Manage watchlist" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Manage Watchlist</h2>
+      <button class="btn btn-icon" id="closeDrawerBtn" type="button" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <div class="section-label">Add Company or NSE Symbol</div>
+        <input class="input" id="wlSearchInput" type="text" placeholder="Type name or ticker (e.g. TCS, HCLTECH, INFY)" />
+      </div>
+
+      <div id="wlAddCustomWrap" hidden></div>
+
+      <div>
+        <div class="section-label">Your Watchlist (<span id="wlDrawerCount">0</span>)</div>
+        <div class="sym-list" id="wlCurrentList"></div>
+      </div>
+
+      <div>
+        <div class="section-label" id="wlSuggestionsLabel">Suggestions</div>
+        <div class="sym-list" id="wlSuggestionsList"></div>
+      </div>
+
+      <div>
+        <div class="section-label">Backup / Transfer</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" id="exportWlBtn" type="button" style="flex:1;">Export JSON</button>
+          <button class="btn btn-sm" id="importWlBtn" type="button" style="flex:1;">Import JSON</button>
+          <input type="file" id="importWlFile" accept="application/json,.json" hidden />
+        </div>
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn" id="resetDefaultBtn" type="button" style="flex:1;">Reset Team Default</button>
+      <button class="btn btn-primary" id="drawerShareBtn" type="button" style="flex:1;">Copy Share Link</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_WATCHLIST = "earningspulse_watchlist_v1";
+      const STORAGE_THEME = "earningspulse_theme_v1";
+      const STORAGE_VIEW = "earningspulse_view_v1";
+      const AUTO_REFRESH_MS = 15 * 60 * 1000;
+      const STALE_THRESHOLD_MS = 2.5 * 60 * 60 * 1000;
+      const SYMBOL_ALIASES = { HCLT: "HCLTECH" };
+
+      const state = {
+        loaded: false,
+        events: [],
+        companies: [],
+        teamDefault: ["TCS", "HCLTECH", "FRACTAL", "MATANGI"],
+        watchlist: [],
+        isSharedView: false,
+        tab: "WATCHLIST",
+        query: "",
+        quarterlyOnly: false,
+        sort: "SOONEST",
+        viewMode: localStorage.getItem(STORAGE_VIEW) || "cards",
+        updatedAt: "",
+        source: ""
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function escapeHtml(val) {
+        return String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeUrl(raw) {
+        if (!raw) return "";
+        try {
+          const u = new URL(raw);
+          return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
+        } catch {
+          return "";
+        }
+      }
+
+      function resolveAlias(sym) {
+        const clean = String(sym || "").trim().toUpperCase();
+        return SYMBOL_ALIASES[clean] || clean;
+      }
+
+      function normalizeSymbols(list) {
+        return Array.from(new Set(
+          (list || [])
+            .map(resolveAlias)
+            .filter((s) => /^[A-Z0-9&-]{1,25}$/.test(s))
+        )).sort();
+      }
+
+      function showToast(msg) {
+        const t = el("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem(STORAGE_THEME, theme);
+        el("themeIcon").innerHTML = theme === "light"
+          ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+          : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem(STORAGE_THEME);
+        if (saved === "light" || saved === "dark") {
+          applyTheme(saved);
+        } else {
+          const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+          applyTheme(prefersLight ? "light" : "dark");
+        }
+      }
+
+      function loadSavedWatchlist() {
+        try {
+          const raw = localStorage.getItem(STORAGE_WATCHLIST);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return normalizeSymbols(parsed);
+          }
+        } catch {}
+        return null;
+      }
+
+      function persistWatchlist(symbols) {
+        state.watchlist = normalizeSymbols(symbols);
+        state.isSharedView = false;
+        localStorage.setItem(STORAGE_WATCHLIST, JSON.stringify(state.watchlist));
+        el("shareBanner").hidden = true;
+        updateUrlParamClean();
+      }
+
+      function updateUrlParamClean() {
+        if (window.location.search.includes("w=")) {
+          const u = new URL(window.location.href);
+          u.searchParams.delete("w");
+          window.history.replaceState({}, "", u.toString());
+        }
+      }
+
+      function initWatchlistFromUrlOrStorage() {
+        const params = new URLSearchParams(window.location.search);
+        const wParam = params.get("w");
+        if (wParam) {
+          const shared = normalizeSymbols(wParam.split(","));
+          if (shared.length > 0) {
+            state.watchlist = shared;
+            state.isSharedView = true;
+            el("sharedListPreview").textContent = shared.join(", ");
+            el("shareBanner").hidden = false;
+            return;
+          }
+        }
+        const saved = loadSavedWatchlist();
+        state.watchlist = saved !== null ? saved : [...state.teamDefault];
+      }
+
+      function formatDisplayDate(iso) {
+        if (!iso) return "Date TBA";
+        const parts = iso.split("-").map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return iso;
+        const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        return d.toLocaleDateString("en-IN", {
+          weekday: "short", day: "2-digit", month: "short", year: "numeric", timeZone: "UTC"
+        });
+      }
+
+      function getTodayIstIso() {
+        const now = new Date();
+        const ist = new Date(now.getTime() + 5.5 * 3600 * 1000);
+        return ist.toISOString().slice(0, 10);
+      }
+
+      function countdownInfo(iso) {
+        if (!iso) return { label: "", urgent: false };
+        const todayParts = getTodayIstIso().split("-").map(Number);
+        const evParts = iso.split("-").map(Number);
+        if (evParts.length !== 3 || evParts.some(isNaN)) return { label: "", urgent: false };
+        const todayUtc = Date.UTC(todayParts[0], todayParts[1] - 1, todayParts[2]);
+        const evUtc = Date.UTC(evParts[0], evParts[1] - 1, evParts[2]);
+        const diffDays = Math.round((evUtc - todayUtc) / 86400000);
+        if (diffDays === 0) return { label: "Today", urgent: true };
+        if (diffDays === 1) return { label: "Tomorrow", urgent: true };
+        if (diffDays > 1) return { label: `In ${diffDays} days`, urgent: diffDays <= 3 };
+        if (diffDays === -1) return { label: "Yesterday", urgent: false };
+        return { label: `${-diffDays}d ago`, urgent: false };
+      }
+
+      function updateFreshnessLabel(raw) {
+        const dot = el("statusDot");
+        dot.classList.remove("stale", "error");
+        if (!raw) {
+          el("updatedLabel").textContent = "Unknown update time";
+          dot.classList.add("stale");
+          return;
+        }
+        const d = new Date(raw);
+        if (isNaN(d.getTime())) {
+          el("updatedLabel").textContent = `Updated ${raw}`;
+          return;
+        }
+        const ageMs = Date.now() - d.getTime();
+        const formatted = d.toLocaleString("en-IN", {
+          day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata"
+        });
+        if (ageMs > STALE_THRESHOLD_MS) {
+          dot.classList.add("stale");
+          const hrs = Math.round(ageMs / 3600000);
+          el("updatedLabel").textContent = `Updated ${formatted} IST (${hrs}h old — stale)`;
+        } else {
+          el("updatedLabel").textContent = `Updated ${formatted} IST`;
+        }
+      }
+
+      function timeToMinutes(t) {
+        const m = String(t || "").match(/(\d{1,2})[:.](\d{2})\s*(AM|PM)/i);
+        if (!m) return 9999;
+        let h = parseInt(m[1], 10) % 12;
+        if (m[3].toUpperCase() === "PM") h += 12;
+        return h * 60 + parseInt(m[2], 10);
+      }
+
+      function parseEventStartDatesForCalendar(ev) {
+        const iso = ev.eventDate || getTodayIstIso();
+        const [y, m, d] = iso.split("-").map(Number);
+        let hour = 9, minute = 0, hasTime = false;
+        if (ev.eventTime) {
+          const match = ev.eventTime.match(/(\d{1,2})[:.](\d{2})\s*(AM|PM)/i);
+          if (match) {
+            hasTime = true;
+            hour = parseInt(match[1], 10);
+            minute = parseInt(match[2], 10);
+            const ampm = match[3].toUpperCase();
+            if (ampm === "PM" && hour < 12) hour += 12;
+            if (ampm === "AM" && hour === 12) hour = 0;
+          }
+        }
+        const startMs = Date.UTC(y, m - 1, d, hour, minute) - (5.5 * 3600 * 1000);
+        const endMs = startMs + 3600 * 1000;
+        const toCal = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+        const nextDayCompact = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10).replace(/-/g, "");
+        return {
+          start: toCal(startMs),
+          end: toCal(endMs),
+          isoCompact: iso.replace(/-/g, ""),
+          nextDayCompact,
+          hasTime
+        };
+      }
+
+      function googleCalendarUrl(ev) {
+        const typeLabel = ev.type === "RESULT_DATE" ? "Results" : "Earnings Call";
+        const title = `${ev.symbol} — ${typeLabel}`;
+        const dates = parseEventStartDatesForCalendar(ev);
+        const details = [
+          ev.summary || "",
+          ev.registrationUrl ? `\nRegister / Join:\n${ev.registrationUrl}` : "",
+          ev.pdfUrl ? `\nNSE Filing PDF:\n${ev.pdfUrl}` : "",
+          ev.notes ? `\nNotes: ${ev.notes}` : ""
+        ].join("");
+        const params = new URLSearchParams({
+          action: "TEMPLATE",
+          text: title,
+          dates: dates.hasTime ? `${dates.start}/${dates.end}` : `${dates.isoCompact}/${dates.nextDayCompact}`,
+          details,
+          location: ev.platform || ""
+        });
+        return `https://calendar.google.com/calendar/render?${params.toString()}`;
+      }
+
+      function downloadIcs(ev) {
+        const esc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+        const typeLabel = ev.type === "RESULT_DATE" ? "Results" : "Earnings Call";
+        const dates = parseEventStartDatesForCalendar(ev);
+        const dtStartLine = dates.hasTime ? `DTSTART:${dates.start}` : `DTSTART;VALUE=DATE:${dates.isoCompact}`;
+        const dtEndLine = dates.hasTime ? `DTEND:${dates.end}` : `DTEND;VALUE=DATE:${dates.nextDayCompact}`;
+        const desc = [
+          ev.summary || "",
+          ev.registrationUrl ? `Register: ${ev.registrationUrl}` : "",
+          ev.pdfUrl ? `PDF: ${ev.pdfUrl}` : "",
+          ev.notes ? `Notes: ${ev.notes}` : ""
+        ].filter(Boolean).join("\n");
+        const ics = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//EarningsPulse//EN",
+          "BEGIN:VEVENT",
+          `UID:${ev.id || ev.symbol}-${Date.now()}@earningspulse`,
+          dtStartLine,
+          dtEndLine,
+          `SUMMARY:${esc(ev.symbol + " - " + typeLabel)}`,
+          `DESCRIPTION:${esc(desc)}`,
+          `LOCATION:${esc(ev.platform || "")}`,
+          "END:VEVENT",
+          "END:VCALENDAR"
+        ].join("\r\n");
+        const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${ev.symbol}-${ev.eventDate || "event"}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function platformBadgeClass(platform) {
+        const p = (platform || "").toLowerCase();
+        if (p.includes("diamond")) return "badge-diamond";
+        if (p.includes("zoom")) return "badge-zoom";
+        if (p.includes("board")) return "badge-result";
+        return "badge-neutral";
+      }
+
+      function getFilteredEvents() {
+        const wlSet = new Set(state.watchlist);
+        const q = state.query.trim().toLowerCase();
+
+        let list = state.events.filter((ev) => {
+          if (state.tab === "WATCHLIST" && !wlSet.has(ev.symbol)) return false;
+          if (state.tab === "CALLS" && ev.type !== "EARNINGS_CALL") return false;
+          if (state.tab === "RESULTS" && ev.type !== "RESULT_DATE") return false;
+          if (state.quarterlyOnly && ev.type === "EARNINGS_CALL" && ev.isQuarterlyCall === false) {
+            return false;
+          }
+          if (q) {
+            const hay = `${ev.symbol} ${ev.company} ${ev.platform} ${ev.summary} ${ev.notes}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list = list.slice().sort((a, b) => {
+          if (state.sort === "RECENT") {
+            const fa = `${a.filedDate || ""} ${a.filedTimeIst || ""}`;
+            const fb = `${b.filedDate || ""} ${b.filedTimeIst || ""}`;
+            return fb.localeCompare(fa);
+          }
+          const da = a.eventDate || "9999-99-99";
+          const db = b.eventDate || "9999-99-99";
+          if (da !== db) return da.localeCompare(db);
+          return timeToMinutes(a.eventTime) - timeToMinutes(b.eventTime);
+        });
+
+        return list;
+      }
+
+      function renderStats() {
+        el("wlCountBtn").textContent = state.watchlist.length;
+        if (!state.loaded) return;
+        const wlSet = new Set(state.watchlist);
+        const calls = state.events.filter((e) => wlSet.has(e.symbol) && e.type === "EARNINGS_CALL").length;
+        const results = state.events.filter((e) => wlSet.has(e.symbol) && e.type === "RESULT_DATE").length;
+        const regLinks = state.events.filter((e) => e.registrationUrl).length;
+
+        el("statCalls").textContent = calls;
+        el("statResults").textContent = results;
+        el("statRegLinks").textContent = regLinks;
+        el("statTracked").textContent = state.watchlist.length;
+      }
+
+      function renderTypeBadge(ev, compact) {
+        if (ev.type === "RESULT_DATE") {
+          return `<span class="badge badge-result">RESULTS</span>`;
+        }
+        if (ev.isQuarterlyCall === false) {
+          return `<span class="badge badge-meet">${compact ? "MEET" : "INVESTOR MEET"}</span>`;
+        }
+        return `<span class="badge badge-call">${compact ? "CALL" : "EARNINGS CALL"}</span>`;
+      }
+
+      function renderEvents() {
+        renderStats();
+        const filtered = getFilteredEvents();
+        const wlSet = new Set(state.watchlist);
+
+        el("countMeta").textContent = `${filtered.length} event(s) shown` +
+          (state.tab === "WATCHLIST" ? " in watchlist" : "");
+        el("sourceMeta").textContent = state.source ? `Source: ${state.source} • Auto-updates hourly` : "Auto-updates hourly";
+        el("viewToggleBtn").textContent = state.viewMode === "cards" ? "Table View" : "Card View";
+        el("quarterlyOnlyBtn").classList.toggle("active-toggle", state.quarterlyOnly);
+
+        const container = el("contentArea");
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="empty">
+              <h3>No matching events yet</h3>
+              <p>${state.tab === "WATCHLIST"
+                ? "Add companies to your watchlist or switch to 'All Market' to browse recent NSE filings."
+                : "Try clearing your search filter or disabling 'Results Calls Only'."}</p>
+              <div style="display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                ${state.tab === "WATCHLIST"
+                  ? `<button class="btn btn-primary" type="button" data-action="open-wl">Edit Watchlist</button>
+                     <button class="btn" type="button" data-action="show-all">View All Market</button>`
+                  : `<button class="btn" type="button" data-action="clear-search">Clear Filters</button>`}
+              </div>
+            </div>`;
+          return;
+        }
+
+        if (state.viewMode === "table") {
+          const rows = filtered.map((ev) => {
+            const cd = countdownInfo(ev.eventDate);
+            const isStarred = wlSet.has(ev.symbol);
+            const reg = safeUrl(ev.registrationUrl);
+            const pdf = safeUrl(ev.pdfUrl);
+            return `
+              <tr>
+                <td>
+                  <button class="star-btn ${isStarred ? "starred" : ""}" data-star="${escapeHtml(ev.symbol)}" title="${isStarred ? "Remove from watchlist" : "Add to watchlist"}">
+                    ${isStarred ? "★" : "☆"}
+                  </button>
+                </td>
+                <td>
+                  <div style="font-weight:700;">${escapeHtml(ev.symbol)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(ev.company)}</div>
+                </td>
+                <td>${renderTypeBadge(ev, true)}</td>
+                <td><span class="badge ${platformBadgeClass(ev.platform)}">${escapeHtml(ev.platform || "Schedule")}</span></td>
+                <td style="font-variant-numeric:tabular-nums;white-space:nowrap;">
+                  <div style="font-weight:600;">${escapeHtml(formatDisplayDate(ev.eventDate))}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(ev.eventTime || "Time TBA")}${cd.label ? ` • <span class="countdown ${cd.urgent ? "urgent" : ""}">${escapeHtml(cd.label)}</span>` : ""}</div>
+                </td>
+                <td style="white-space:nowrap;">
+                  <div style="display:inline-flex;gap:6px;">
+                    ${reg ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(reg)}" target="_blank" rel="noopener noreferrer">Register</a>` : ""}
+                    ${pdf ? `<a class="btn btn-sm" href="${escapeHtml(pdf)}" target="_blank" rel="noopener noreferrer">PDF</a>` : ""}
+                    ${ev.eventDate ? `<button class="btn btn-sm" type="button" data-ics="${escapeHtml(ev.id)}" title="Download .ics invite">.ics</button>` : ""}
+                  </div>
+                </td>
+              </tr>`;
+          }).join("");
+
+          container.innerHTML = `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:48px;"></th>
+                    <th>Company</th>
+                    <th>Type</th>
+                    <th>Platform</th>
+                    <th>Date &amp; Time (IST)</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>`;
+          return;
+        }
+
+        const cards = filtered.map((ev) => {
+          const cd = countdownInfo(ev.eventDate);
+          const isStarred = wlSet.has(ev.symbol);
+          const reg = safeUrl(ev.registrationUrl);
+          const pdf = safeUrl(ev.pdfUrl);
+          return `
+            <article class="event-card">
+              <div class="card-top">
+                <div class="badges">
+                  ${renderTypeBadge(ev, false)}
+                  <span class="badge ${platformBadgeClass(ev.platform)}">${escapeHtml(ev.platform || "Schedule")}</span>
+                </div>
+                ${cd.label ? `<span class="countdown ${cd.urgent ? "urgent" : ""}">${escapeHtml(cd.label)}</span>` : ""}
+              </div>
+
+              <div class="card-head">
+                <div>
+                  <div class="symbol">${escapeHtml(ev.symbol)}</div>
+                  <div class="company-name">${escapeHtml(ev.company)}</div>
+                </div>
+                <button class="star-btn ${isStarred ? "starred" : ""}" data-star="${escapeHtml(ev.symbol)}" title="${isStarred ? "Remove from watchlist" : "Add to watchlist"}" aria-label="Toggle watchlist">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="${isStarred ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </button>
+              </div>
+
+              <div class="datetime">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                <span>${escapeHtml(formatDisplayDate(ev.eventDate))}${ev.eventTime ? ` &bull; ${escapeHtml(ev.eventTime)}` : ""}</span>
+              </div>
+
+              ${ev.summary ? `<div class="summary">${escapeHtml(ev.summary)}</div>` : ""}
+              ${ev.notes ? `<div class="note-box">${escapeHtml(ev.notes)}</div>` : ""}
+
+              <div class="card-actions">
+                ${reg ? `<a class="btn btn-primary" href="${escapeHtml(reg)}" target="_blank" rel="noopener noreferrer">Register / Join ↗</a>` : ""}
+                ${pdf ? `<a class="btn" href="${escapeHtml(pdf)}" target="_blank" rel="noopener noreferrer">PDF</a>` : ""}
+                ${ev.eventDate ? `<a class="btn" href="${escapeHtml(googleCalendarUrl(ev))}" target="_blank" rel="noopener noreferrer" title="Add to Google Calendar">GCal</a>` : ""}
+                ${ev.eventDate ? `<button class="btn" type="button" data-ics="${escapeHtml(ev.id)}" title="Download .ics calendar file">.ics</button>` : ""}
+              </div>
+
+              <div class="filed-meta">
+                <span>Filed ${escapeHtml(ev.filedDate || "—")}${ev.filedTimeIst ? ` ${escapeHtml(ev.filedTimeIst)} IST` : ""}</span>
+                ${ev.isin ? `<span>${escapeHtml(ev.isin)}</span>` : ""}
+              </div>
+            </article>`;
+        }).join("");
+
+        container.innerHTML = `<div class="cards-grid">${cards}</div>`;
+      }
+
+      function renderDrawer() {
+        const rawQ = el("wlSearchInput").value.trim().toUpperCase();
+        const q = resolveAlias(rawQ);
+        const wlSet = new Set(state.watchlist);
+        const compMap = new Map(state.companies.map((c) => [c.symbol, c.name]));
+        const counts = new Map();
+        state.events.forEach((e) => counts.set(e.symbol, (counts.get(e.symbol) || 0) + 1));
+
+        el("wlDrawerCount").textContent = state.watchlist.length;
+
+        const currentHtml = state.watchlist.length === 0
+          ? `<div style="color:var(--text-muted);font-size:13px;">No stocks added yet.</div>`
+          : state.watchlist.map((sym) => `
+              <div class="sym-item">
+                <div>
+                  <div style="font-weight:700;font-size:13.5px;">${escapeHtml(sym)}</div>
+                  <div class="sym-item-name">${escapeHtml(compMap.get(sym) || "NSE Equity")} • ${counts.get(sym) || 0} filing(s)</div>
+                </div>
+                <button class="btn btn-sm" type="button" data-wl-remove="${escapeHtml(sym)}">Remove</button>
+              </div>`).join("");
+        el("wlCurrentList").innerHTML = currentHtml;
+
+        const matches = state.companies.filter((c) =>
+          !wlSet.has(c.symbol) && (!q || c.symbol.includes(q) || c.name.toUpperCase().includes(q))
+        ).slice(0, 12);
+
+        const canCustom = /^[A-Z0-9&-]{2,20}$/.test(q) && !wlSet.has(q) && !matches.some((m) => m.symbol === q);
+        const customWrap = el("wlAddCustomWrap");
+        if (canCustom) {
+          customWrap.hidden = false;
+          customWrap.innerHTML = `
+            <div class="sym-item" style="background:var(--primary-soft);border-color:color-mix(in srgb, var(--primary) 45%, transparent);">
+              <div>
+                <div style="font-weight:700;font-size:13.5px;">Add custom symbol: ${escapeHtml(q)}</div>
+                <div class="sym-item-name">Tracks any NSE equity ticker</div>
+              </div>
+              <button class="btn btn-sm btn-primary" type="button" data-wl-add="${escapeHtml(q)}">+ Add</button>
+            </div>`;
+        } else {
+          customWrap.hidden = true;
+          customWrap.innerHTML = "";
+        }
+
+        el("wlSuggestionsLabel").textContent = q ? "Matches" : "Suggestions";
+        el("wlSuggestionsList").innerHTML = matches.length === 0
+          ? `<div style="color:var(--text-muted);font-size:13px;">No matching companies.</div>`
+          : matches.map((c) => `
+              <div class="sym-item">
+                <div>
+                  <div style="font-weight:700;font-size:13.5px;">${escapeHtml(c.symbol)}</div>
+                  <div class="sym-item-name">${escapeHtml(c.name)}</div>
+                </div>
+                <button class="btn btn-sm" type="button" data-wl-add="${escapeHtml(c.symbol)}">+ Add</button>
+              </div>`).join("");
+      }
+
+      function toggleWatchlistSymbol(sym) {
+        const upper = resolveAlias(sym);
+        if (!upper) return;
+        if (state.watchlist.includes(upper)) {
+          persistWatchlist(state.watchlist.filter((s) => s !== upper));
+          showToast(`Removed ${upper} from watchlist`);
+        } else {
+          persistWatchlist([...state.watchlist, upper]);
+          showToast(`Added ${upper} to watchlist`);
+        }
+        renderEvents();
+        renderDrawer();
+      }
+
+      function copyShareLink() {
+        const u = new URL(window.location.href);
+        if (state.watchlist.length > 0) {
+          u.searchParams.set("w", state.watchlist.join(","));
+        } else {
+          u.searchParams.delete("w");
+        }
+        const link = u.toString();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link)
+            .then(() => showToast("Share link copied to clipboard"))
+            .catch(() => prompt("Copy this share link:", link));
+        } else {
+          prompt("Copy this share link:", link);
+        }
+      }
+
+      function exportCsv() {
+        const rows = getFilteredEvents();
+        const headers = ["Symbol", "Company", "Type", "Platform", "EventDate", "EventTime", "RegistrationURL", "PDFURL", "Summary", "Notes", "FiledDate"];
+        const escCsv = (v) => {
+          let s = String(v ?? "");
+          if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+          return `"${s.replace(/"/g, '""')}"`;
+        };
+        const lines = [headers.join(",")];
+        rows.forEach((ev) => {
+          lines.push([
+            ev.symbol, ev.company, ev.type, ev.platform, ev.eventDate, ev.eventTime,
+            ev.registrationUrl, ev.pdfUrl, ev.summary, ev.notes, ev.filedDate
+          ].map(escCsv).join(","));
+        });
+        const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `earnings-dashboard-${getTodayIstIso()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${rows.length} row(s) to CSV`);
+      }
+
+      function exportWatchlistJson() {
+        const payload = {
+          updatedAt: new Date().toISOString(),
+          symbols: state.watchlist
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `earningspulse-watchlist-${getTodayIstIso()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Watchlist JSON downloaded");
+      }
+
+      async function fetchData(showSuccessToast) {
+        const btn = el("refreshBtn");
+        btn.disabled = true;
+        const ts = Date.now();
+        try {
+          const [earnRes, compRes, wlRes] = await Promise.all([
+            fetch(`./data/earnings.json?t=${ts}`, { cache: "no-store" }),
+            fetch(`./data/companies.json?t=${ts}`, { cache: "no-store" }).catch(() => null),
+            fetch(`./data/watchlist.json?t=${ts}`, { cache: "no-store" }).catch(() => null)
+          ]);
+
+          if (!earnRes.ok) throw new Error(`HTTP ${earnRes.status} loading data/earnings.json`);
+          const earnData = await earnRes.json();
+          state.events = (Array.isArray(earnData.events) ? earnData.events : []).map((ev) => ({
+            ...ev,
+            symbol: resolveAlias(ev.symbol)
+          }));
+          state.updatedAt = earnData.updatedAt || "";
+          state.source = earnData.source || "NSE India";
+          state.loaded = true;
+
+          if (compRes && compRes.ok) {
+            const compData = await compRes.json();
+            if (Array.isArray(compData.companies)) state.companies = compData.companies;
+          }
+
+          if (wlRes && wlRes.ok) {
+            const wlData = await wlRes.json();
+            if (Array.isArray(wlData.symbols) && wlData.symbols.length > 0) {
+              state.teamDefault = normalizeSymbols(wlData.symbols);
+              if (!state.isSharedView && loadSavedWatchlist() === null) {
+                state.watchlist = [...state.teamDefault];
+              }
+            }
+          }
+
+          el("errorBanner").hidden = true;
+          updateFreshnessLabel(state.updatedAt);
+          renderEvents();
+          renderDrawer();
+          if (showSuccessToast) showToast(`Refreshed ${state.events.length} filings`);
+        } catch (err) {
+          const isFileProto = window.location.protocol === "file:";
+          el("errorText").textContent = isFileProto
+            ? "Browser blocks fetch() on file:// URLs. Open this dashboard via GitHub Pages or a local web server."
+            : `Could not load filings: ${err.message}`;
+          el("errorBanner").hidden = false;
+          el("statusDot").classList.add("error");
+          el("updatedLabel").textContent = "Offline / Load failed";
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function setDrawerOpen(open) {
+        el("drawerOverlay").classList.toggle("open", open);
+        el("watchlistDrawer").classList.toggle("open", open);
+        el("watchlistDrawer").setAttribute("aria-hidden", String(!open));
+        if (open) renderDrawer();
+      }
+
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach((b) => {
+            const isActive = b === btn;
+            b.classList.toggle("active", isActive);
+            b.setAttribute("aria-selected", String(isActive));
+          });
+          state.tab = btn.dataset.tab;
+          renderEvents();
+        });
+      });
+
+      el("searchInput").addEventListener("input", (e) => {
+        state.query = e.target.value;
+        renderEvents();
+      });
+
+      el("quarterlyOnlyBtn").addEventListener("click", () => {
+        state.quarterlyOnly = !state.quarterlyOnly;
+        renderEvents();
+      });
+
+      el("sortSelect").addEventListener("change", (e) => {
+        state.sort = e.target.value;
+        renderEvents();
+      });
+
+      el("viewToggleBtn").addEventListener("click", () => {
+        state.viewMode = state.viewMode === "cards" ? "table" : "cards";
+        localStorage.setItem(STORAGE_VIEW, state.viewMode);
+        renderEvents();
+      });
+
+      el("csvBtn").addEventListener("click", exportCsv);
+      el("refreshBtn").addEventListener("click", () => fetchData(true));
+      el("retryBtn").addEventListener("click", () => fetchData(true));
+      el("shareBtn").addEventListener("click", copyShareLink);
+      el("drawerShareBtn").addEventListener("click", copyShareLink);
+      el("openWatchlistBtn").addEventListener("click", () => setDrawerOpen(true));
+      el("closeDrawerBtn").addEventListener("click", () => setDrawerOpen(false));
+      el("drawerOverlay").addEventListener("click", () => setDrawerOpen(false));
+      el("wlSearchInput").addEventListener("input", renderDrawer);
+      el("exportWlBtn").addEventListener("click", exportWatchlistJson);
+      el("importWlBtn").addEventListener("click", () => el("importWlFile").click());
+
+      el("importWlFile").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const rawList = Array.isArray(parsed) ? parsed : parsed.symbols;
+          if (!Array.isArray(rawList)) throw new Error("Expected JSON array or { symbols: [...] }");
+          persistWatchlist(rawList);
+          renderEvents();
+          renderDrawer();
+          showToast(`Imported ${state.watchlist.length} symbol(s)`);
+        } catch (err) {
+          showToast(`Import failed: ${err.message}`);
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") setDrawerOpen(false);
+      });
+
+      el("resetDefaultBtn").addEventListener("click", () => {
+        persistWatchlist(state.teamDefault);
+        renderEvents();
+        renderDrawer();
+        showToast("Reset to team default watchlist");
+      });
+
+      el("saveSharedBtn").addEventListener("click", () => {
+        persistWatchlist(state.watchlist);
+        renderEvents();
+        showToast("Saved shared watchlist to your browser");
+      });
+
+      el("dismissSharedBtn").addEventListener("click", () => {
+        state.isSharedView = false;
+        const saved = loadSavedWatchlist();
+        state.watchlist = saved !== null ? saved : [...state.teamDefault];
+        el("shareBanner").hidden = true;
+        updateUrlParamClean();
+        renderEvents();
+      });
+
+      el("themeBtn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "dark";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+
+      el("contentArea").addEventListener("click", (e) => {
+        const star = e.target.closest("[data-star]");
+        if (star) return toggleWatchlistSymbol(star.dataset.star);
+
+        const ics = e.target.closest("[data-ics]");
+        if (ics) {
+          const ev = state.events.find((item) => item.id === ics.dataset.ics);
+          if (ev) downloadIcs(ev);
+          return;
+        }
+
+        const action = e.target.closest("[data-action]");
+        if (action) {
+          const type = action.dataset.action;
+          if (type === "open-wl") setDrawerOpen(true);
+          if (type === "show-all") {
+            state.tab = "ALL";
+            document.querySelectorAll(".tab").forEach((b) => {
+              const isAll = b.dataset.tab === "ALL";
+              b.classList.toggle("active", isAll);
+              b.setAttribute("aria-selected", String(isAll));
+            });
+            renderEvents();
+          }
+          if (type === "clear-search") {
+            state.query = "";
+            state.quarterlyOnly = false;
+            el("searchInput").value = "";
+            renderEvents();
+          }
+        }
+      });
+
+      el("watchlistDrawer").addEventListener("click", (e) => {
+        const addBtn = e.target.closest("[data-wl-add]");
+        if (addBtn) {
+          const sym = resolveAlias(addBtn.dataset.wlAdd);
+          if (!state.watchlist.includes(sym)) {
+            persistWatchlist([...state.watchlist, sym]);
+            el("wlSearchInput").value = "";
+            showToast(`Added ${sym}`);
+            renderEvents();
+            renderDrawer();
+          }
+          return;
+        }
+        const remBtn = e.target.closest("[data-wl-remove]");
+        if (remBtn) {
+          const sym = remBtn.dataset.wlRemove;
+          persistWatchlist(state.watchlist.filter((s) => s !== sym));
+          showToast(`Removed ${sym}`);
+          renderEvents();
+          renderDrawer();
+        }
+      });
+
+      // Boot
+      initTheme();
+      initWatchlistFromUrlOrStorage();
+      fetchData(false);
+      setInterval(() => fetchData(false), AUTO_REFRESH_MS);
+    })();
+  </script>
+</body>
+</html>
