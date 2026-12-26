@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-26T07:29:21+05:30",
-  "masterUpdatedAt": "2026-12-25T13:33:39+05:30",
-  "companyCount": 2670,
+  "updatedAt": "2026-12-26T14:18:53+05:30",
+  "masterUpdatedAt": "2026-12-26T14:18:53+05:30",
+  "companyCount": 2683,
   "companies": [
     {
       "symbol": "20MICRONS",
@@ -45,7 +45,7 @@
     },
     {
       "symbol": "AAATECH",
-      "name": "AAA Technologies Limited"
+      "name": "Aaa Technologies Limited"
     },
     {
       "symbol": "AADHARHFC",
@@ -425,7 +425,7 @@
     },
     {
       "symbol": "AKASH",
-      "name": "Akash Infra-Projects Limited"
+      "name": "Akash Infra Projects Limited"
     },
     {
       "symbol": "AKCAPIT",
@@ -814,6 +814,10 @@
     {
       "symbol": "ARSSBL",
       "name": "Anand Rathi Share and Stock Brokers Limited"
+    },
+    {
+      "symbol": "ARSSINFRA",
+      "name": "ARSS Infrastructure Projects Limited"
     },
     {
       "symbol": "ARTEMISMED",
@@ -1394,6 +1398,10 @@
     {
       "symbol": "BFUTILITIE",
       "name": "BF Utilities Limited"
+    },
+    {
+      "symbol": "BGLOBAL",
+      "name": "Bharatiya Global Infomedia Limited"
     },
     {
       "symbol": "BGRENERGY",
@@ -3228,6 +3236,10 @@
       "name": "Ganges Securities Limited"
     },
     {
+      "symbol": "GANGOTRI",
+      "name": "Gangotri Textiles Limited"
+    },
+    {
       "symbol": "GARFIBRES",
       "name": "Garware Technical Fibres Limited"
     },
@@ -3992,6 +4004,10 @@
       "name": "Hi-Tech Pipes Limited"
     },
     {
+      "symbol": "HITECHCORP",
+      "name": "Hitech Corporation Limited"
+    },
+    {
       "symbol": "HITECHGEAR",
       "name": "The Hi-Tech Gears Limited"
     },
@@ -4298,6 +4314,10 @@
     {
       "symbol": "INDIQUBE",
       "name": "Indiqube Spaces Limited"
+    },
+    {
+      "symbol": "INDLMETER",
+      "name": "IMP Powers Limited"
     },
     {
       "symbol": "INDNIPPON",
@@ -5286,6 +5306,10 @@
     {
       "symbol": "KSL",
       "name": "Kalyani Steels Limited"
+    },
+    {
+      "symbol": "KSOILS",
+      "name": "K S Oils Limited"
     },
     {
       "symbol": "KSOLVES",
@@ -6316,6 +6340,10 @@
       "name": "NACL Industries Limited"
     },
     {
+      "symbol": "NAGAFERT",
+      "name": "Nagarjuna Fertilizers and Chemicals Limited"
+    },
+    {
       "symbol": "NAGREEKCAP",
       "name": "Nagreeka Capital & Infrastructure Limited"
     },
@@ -6578,6 +6606,10 @@
     {
       "symbol": "NITCO",
       "name": "Nitco Limited"
+    },
+    {
+      "symbol": "NITINFIRE",
+      "name": "Nitin Fire Protection Industries Limited"
     },
     {
       "symbol": "NITINSPIN",
@@ -7824,6 +7856,10 @@
       "name": "RMC Switchgears Limited"
     },
     {
+      "symbol": "RMCL",
+      "name": "Radha Madhav Corporation Limited"
+    },
+    {
       "symbol": "RMDRIP",
       "name": "R M Drip and Sprinklers Systems Limited"
     },
@@ -8002,6 +8038,10 @@
     {
       "symbol": "SAB",
       "name": "SAB Industries Limited"
+    },
+    {
+      "symbol": "SABEVENTS",
+      "name": "Sab Events & Governance Now Media Limited"
     },
     {
       "symbol": "SADBHAV",
@@ -9336,6 +9376,10 @@
       "name": "Talbros Automotive Components Limited"
     },
     {
+      "symbol": "TALWALKARS",
+      "name": "Talwalkars Better Value Fitness Limited"
+    },
+    {
       "symbol": "TAMBOLIIN",
       "name": "Tamboli Industries Limited"
     },
@@ -10068,6 +10112,10 @@
       "name": "Vakrangee Limited"
     },
     {
+      "symbol": "VALECHAENG",
+      "name": "Valecha Engineering Limited"
+    },
+    {
       "symbol": "VALIANTLAB",
       "name": "Valiant Laboratories Limited"
     },
@@ -10522,6 +10570,10 @@
     {
       "symbol": "WINDMACHIN",
       "name": "Windsor Machines Limited"
+    },
+    {
+      "symbol": "WINSOME",
+      "name": "Winsome Yarns Limited"
     },
     {
       "symbol": "WIPL",
