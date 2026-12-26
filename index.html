@@ -161,11 +161,6 @@
 
     .btn:hover { background: var(--surface-2); border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn.active-toggle {
-      background: var(--primary-soft);
-      border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
-      color: var(--primary);
-    }
 
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #042f2e; }
     [data-theme="light"] .btn-primary { color: #ffffff; }
@@ -275,7 +270,7 @@
       justify-content: flex-end;
     }
 
-    .search-box { position: relative; min-width: 210px; flex: 1; max-width: 310px; }
+    .search-box { position: relative; min-width: 210px; flex: 1; max-width: 320px; }
 
     .search-box svg {
       position: absolute;
@@ -340,6 +335,10 @@
       border-color: color-mix(in srgb, var(--purple) 45%, var(--border));
     }
 
+    .event-card.acq-card {
+      border-color: color-mix(in srgb, var(--sky) 45%, var(--border));
+    }
+
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
@@ -355,7 +354,7 @@
     }
 
     .badge-call { background: var(--primary-soft); color: var(--primary); }
-    .badge-meet { background: var(--surface-2); color: var(--text-muted); }
+    .badge-acq { background: var(--blue-soft); color: var(--sky); }
     .badge-result { background: var(--amber-soft); color: var(--amber); }
     .badge-diamond { background: var(--cyan-soft); color: var(--cyan); }
     .badge-zoom { background: var(--blue-soft); color: var(--blue); }
@@ -411,6 +410,11 @@
       border-color: color-mix(in srgb, var(--purple) 40%, var(--border));
     }
 
+    .schedule-box.acq-highlight {
+      background: color-mix(in srgb, var(--blue-soft) 35%, var(--surface-2));
+      border-color: color-mix(in srgb, var(--sky) 40%, var(--border));
+    }
+
     .split-banner {
       display: flex;
       align-items: center;
@@ -448,7 +452,7 @@
     }
     .sched-pill.res { background: var(--amber-soft); color: var(--amber); }
     .sched-pill.call { background: var(--primary-soft); color: var(--primary); }
-    .sched-pill.meet { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); }
+    .sched-pill.acq { background: var(--blue-soft); color: var(--sky); }
 
     .sched-date {
       font-size: 13px;
@@ -528,7 +532,7 @@
     .empty h3 { margin: 0 0 6px; font-size: 17px; }
     .empty p { margin: 0 0 16px; color: var(--text-muted); font-size: 13.5px; }
 
-    /* Drawer Overlay & Redesigned Watchlist Drawer */
+    /* Drawer Overlay & Watchlist Drawer */
     .overlay {
       display: none;
       position: fixed;
@@ -651,7 +655,6 @@
 
     .sym-item-name { font-size: 12px; color: var(--text-muted); }
 
-    /* Compact Watchlist Chips */
     .wl-chips {
       display: flex;
       flex-wrap: wrap;
@@ -814,7 +817,7 @@
       <div class="stat-card">
         <div class="stat-accent" style="background: var(--primary);"></div>
         <div class="stat-val" id="statCalls">—</div>
-        <div class="stat-label">Watchlist Earnings Calls</div>
+        <div class="stat-label">Watchlist Earnings / M&amp;A Calls</div>
       </div>
       <div class="stat-card">
         <div class="stat-accent" style="background: var(--amber);"></div>
@@ -836,7 +839,7 @@
     <section class="controls">
       <div class="tabs" role="tablist" aria-label="Filter filings">
         <button class="tab active" data-tab="WATCHLIST" role="tab" aria-selected="true" type="button">Watchlist</button>
-        <button class="tab" data-tab="CALLS" role="tab" aria-selected="false" type="button">Earnings Calls</button>
+        <button class="tab" data-tab="CALLS" role="tab" aria-selected="false" type="button">Earnings &amp; M&amp;A Calls</button>
         <button class="tab" data-tab="RESULTS" role="tab" aria-selected="false" type="button">Results</button>
         <button class="tab" data-tab="ALL" role="tab" aria-selected="false" type="button">All Market</button>
       </div>
@@ -846,7 +849,6 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
           <input class="input" id="searchInput" type="search" placeholder="Search symbol, company, platform…" />
         </div>
-        <button class="btn btn-sm" id="quarterlyOnlyBtn" type="button" title="Hide routine 1-on-1 broker meetings">Results Calls Only</button>
         <select id="sortSelect" aria-label="Sort filings">
           <option value="SOONEST">Soonest Event</option>
           <option value="RECENT">Recently Filed</option>
@@ -858,7 +860,7 @@
 
     <div class="meta-row">
       <span id="countMeta">Loading events…</span>
-      <span id="sourceMeta">Feed updates hourly via GitHub Actions</span>
+      <span id="sourceMeta">Tracks Result Dates, Quarterly Earnings Calls &amp; Acquisition Calls</span>
     </div>
 
     <section id="contentArea"></section>
@@ -869,7 +871,7 @@
     <span>DiamondPass™ links require a quick manual CAPTCHA in your browser.</span>
   </footer>
 
-  <!-- Redesigned Watchlist Drawer -->
+  <!-- Watchlist Drawer -->
   <div class="overlay" id="drawerOverlay"></div>
   <aside class="drawer" id="watchlistDrawer" aria-label="Manage watchlist" aria-hidden="true">
     <div class="drawer-head">
@@ -879,7 +881,6 @@
       </button>
     </div>
 
-    <!-- Sticky Search Bar (Results always appear immediately below this) -->
     <div class="drawer-search-sticky">
       <div class="wl-search-wrap">
         <svg class="search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -890,7 +891,6 @@
     </div>
 
     <div class="drawer-body" id="wlDrawerBody">
-      <!-- Live Search Results (shown at the very top when typing) -->
       <div id="wlSearchSection" hidden>
         <div class="section-head-row">
           <div class="section-label" id="wlSearchResultsLabel">Search Results</div>
@@ -899,7 +899,6 @@
         <div class="sym-list" id="wlSearchResultsList"></div>
       </div>
 
-      <!-- Compact Watchlist Chips -->
       <div id="wlCurrentSection">
         <div class="section-head-row">
           <div class="section-label">Your Watchlist (<span id="wlDrawerCount">0</span>)</div>
@@ -907,13 +906,11 @@
         <div class="wl-chips" id="wlCurrentList"></div>
       </div>
 
-      <!-- Quick Suggestions (shown when search box is empty) -->
       <div id="wlSuggestionsSection">
         <div class="section-label" id="wlSuggestionsLabel">Quick Add — Active Companies</div>
         <div class="sym-list" id="wlSuggestionsList"></div>
       </div>
 
-      <!-- Backup / Transfer -->
       <div>
         <div class="section-label">Backup / Transfer</div>
         <div style="display:flex;gap:8px;">
@@ -934,13 +931,15 @@
 
   <script>
     (function () {
-      // Keep storage keys unchanged so existing browser watchlists are preserved.
       const STORAGE_WATCHLIST = "earningspulse_watchlist_v1";
       const STORAGE_THEME = "earningspulse_theme_v1";
       const STORAGE_VIEW = "earningspulse_view_v1";
       const AUTO_REFRESH_MS = 15 * 60 * 1000;
       const STALE_THRESHOLD_MS = 2.5 * 60 * 60 * 1000;
       const SYMBOL_ALIASES = { HCLT: "HCLTECH" };
+
+      const ACQ_RE = /\b(acquisition|acquir(?:e|ing|ed)|merger|demerger|amalgamation|divestment|slump\s+sale|buyout|scheme\s+of\s+arrangement|takeover)\b/i;
+      const QUARTERLY_RE = /\b(earnings?\s*(?:conference\s*)?call|results?\s*(?:conference\s*)?call|financial\s+results?|quarter\s+(?:ended|ending)|half[\s\-]*year|nine\s+months|q[1-4]\s*fy|h[1-2]\s*fy|earningcall)\b/i;
 
       const state = {
         loaded: false,
@@ -951,7 +950,6 @@
         isSharedView: false,
         tab: "WATCHLIST",
         query: "",
-        quarterlyOnly: false,
         sort: "SOONEST",
         viewMode: localStorage.getItem(STORAGE_VIEW) || "cards",
         updatedAt: "",
@@ -990,6 +988,29 @@
             .map(resolveAlias)
             .filter((s) => /^[A-Z0-9&-]{1,25}$/.test(s))
         )).sort();
+      }
+
+      // Defensive client-side classification so legacy non-result investor meets are hidden immediately.
+      function inferCallKind(ev) {
+        if (ev.type !== "EARNINGS_CALL") return "";
+        const explicit = String(ev.callKind || "").toUpperCase();
+        if (explicit === "QUARTERLY" || explicit === "ACQUISITION") return explicit;
+        const hay = `${ev.summary || ""} ${ev.notes || ""} ${ev.pdfUrl || ""}`;
+        if (QUARTERLY_RE.test(hay)) return "QUARTERLY";
+        if (ACQ_RE.test(hay)) return "ACQUISITION";
+        if (ev.isQuarterlyCall === true) return "QUARTERLY";
+        return ""; // Ignore routine non-result investor meetings
+      }
+
+      function isTrackedEvent(ev) {
+        if (ev.type === "RESULT_DATE") {
+          const hay = `${ev.summary || ""} ${ev.notes || ""} ${ev.pdfUrl || ""}`.toLowerCase();
+          return !hay.includes("newspaper") && !hay.includes("bm_outcome") && !hay.includes("outcome filing");
+        }
+        if (ev.type === "EARNINGS_CALL") {
+          return Boolean(inferCallKind(ev));
+        }
+        return false;
       }
 
       function showToast(msg) {
@@ -1155,9 +1176,11 @@
         };
       }
 
-      // Calendar helpers are strictly for Earnings Call events.
+      // Calendar invites strictly for Earnings Calls or Acquisition Calls.
       function googleCalendarUrl(callEv, resultEv) {
-        const title = `${callEv.symbol} — Earnings Call`;
+        const isAcq = callEv.callKind === "ACQUISITION";
+        const label = isAcq ? "Acquisition Call" : "Earnings Call";
+        const title = `${callEv.symbol} — ${label}`;
         const dates = parseEventStartDatesForCalendar(callEv);
         const details = [
           callEv.summary || "",
@@ -1180,6 +1203,8 @@
 
       function downloadIcs(callEv, resultEv) {
         const esc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+        const isAcq = callEv.callKind === "ACQUISITION";
+        const label = isAcq ? "Acquisition Call" : "Earnings Call";
         const dates = parseEventStartDatesForCalendar(callEv);
         const dtStartLine = dates.hasTime ? `DTSTART:${dates.start}` : `DTSTART;VALUE=DATE:${dates.isoCompact}`;
         const dtEndLine = dates.hasTime ? `DTEND:${dates.end}` : `DTEND;VALUE=DATE:${dates.nextDayCompact}`;
@@ -1200,7 +1225,7 @@
           `UID:${callEv.id || callEv.symbol}-${Date.now()}@earningstracker`,
           dtStartLine,
           dtEndLine,
-          `SUMMARY:${esc(callEv.symbol + " - Earnings Call")}`,
+          `SUMMARY:${esc(callEv.symbol + " - " + label)}`,
           `DESCRIPTION:${esc(desc)}`,
           `LOCATION:${esc(callEv.platform || "")}`,
           "END:VEVENT",
@@ -1210,7 +1235,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `${callEv.symbol}-earnings-call-${callEv.eventDate || "event"}.ics`;
+        a.download = `${callEv.symbol}-${isAcq ? "acquisition" : "earnings"}-call-${callEv.eventDate || "event"}.ics`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1244,9 +1269,6 @@
           const aUp = a.eventDate && a.eventDate >= todayIso ? 0 : (a.eventDate ? 2 : 1);
           const bUp = b.eventDate && b.eventDate >= todayIso ? 0 : (b.eventDate ? 2 : 1);
           if (aUp !== bUp) return aUp - bUp;
-          const aQ = a.isQuarterlyCall === false ? 1 : 0;
-          const bQ = b.isQuarterlyCall === false ? 1 : 0;
-          if (aQ !== bQ) return aQ - bQ;
           const aReg = a.registrationUrl ? 0 : 1;
           const bReg = b.registrationUrl ? 0 : 1;
           if (aReg !== bReg) return aReg - bReg;
@@ -1257,13 +1279,17 @@
         })[0];
       }
 
-      // Merge Results & Earnings Call filings into ONE unified card per company.
-      function buildCompanyCards(respectQuarterlyFilter) {
+      // Build unified cards:
+      //  - Result Date + Quarterly Earnings Call for the same company -> ONE unified card (highlighting split dates)
+      //  - Acquisition / M&A Calls -> dedicated ACQUISITION CALL card so they never collide with quarterly schedules
+      function buildCompanyCards() {
         const todayIso = getTodayIstIso();
         const bySymbol = new Map();
+        const acquisitionCalls = [];
 
         state.events.forEach((ev) => {
-          if (respectQuarterlyFilter && ev.type === "EARNINGS_CALL" && ev.isQuarterlyCall === false) {
+          if (ev.type === "EARNINGS_CALL" && ev.callKind === "ACQUISITION") {
+            acquisitionCalls.push(ev);
             return;
           }
           const sym = ev.symbol;
@@ -1272,10 +1298,11 @@
           }
           const bucket = bySymbol.get(sym);
           if (ev.type === "RESULT_DATE") bucket.results.push(ev);
-          else bucket.calls.push(ev);
+          else if (ev.type === "EARNINGS_CALL") bucket.calls.push(ev);
         });
 
         const cards = [];
+
         bySymbol.forEach((bucket) => {
           const resultEv = pickBestResult(bucket.results, todayIso);
           const callEv = pickBestCall(bucket.calls, todayIso);
@@ -1302,6 +1329,8 @@
           )).join(" ");
 
           cards.push({
+            cardId: `q_${bucket.symbol}`,
+            isAcquisition: false,
             symbol: bucket.symbol,
             company: (callEv && callEv.company) || (resultEv && resultEv.company) || bucket.symbol,
             isin: (callEv && callEv.isin) || (resultEv && resultEv.isin) || "",
@@ -1332,13 +1361,47 @@
           });
         });
 
+        acquisitionCalls.forEach((acqEv) => {
+          cards.push({
+            cardId: `acq_${acqEv.id}`,
+            isAcquisition: true,
+            symbol: acqEv.symbol,
+            company: acqEv.company || acqEv.symbol,
+            isin: acqEv.isin || "",
+            resultEv: null,
+            callEv: acqEv,
+            hasBoth: false,
+            differentDates: false,
+            resultDate: "",
+            callDate: acqEv.eventDate || "",
+            callTime: acqEv.eventTime || "",
+            platform: acqEv.platform || "Schedule",
+            registrationUrl: acqEv.registrationUrl || "",
+            summary: acqEv.summary || "",
+            notes: acqEv.notes || "",
+            soonestDate: acqEv.eventDate || "",
+            sortTimeMin: timeToMinutes(acqEv.eventTime),
+            latestFiledDate: acqEv.filedDate || "",
+            latestFiledTime: acqEv.filedTimeIst || "",
+            latestFiledKey: `${acqEv.filedDate || ""} ${acqEv.filedTimeIst || ""}`,
+            searchHay: [
+              acqEv.symbol,
+              acqEv.company,
+              "acquisition m&a merger",
+              acqEv.platform,
+              acqEv.summary,
+              acqEv.notes
+            ].filter(Boolean).join(" ").toLowerCase()
+          });
+        });
+
         return cards;
       }
 
       function getFilteredCards() {
         const wlSet = new Set(state.watchlist);
         const q = state.query.trim().toLowerCase();
-        const cards = buildCompanyCards(state.quarterlyOnly);
+        const cards = buildCompanyCards();
 
         let list = cards.filter((item) => {
           if (state.tab === "WATCHLIST" && !wlSet.has(item.symbol)) return false;
@@ -1369,7 +1432,7 @@
         el("wlCountBtn").textContent = state.watchlist.length;
         if (!state.loaded) return;
         const wlSet = new Set(state.watchlist);
-        const allCards = buildCompanyCards(false);
+        const allCards = buildCompanyCards();
         const calls = allCards.filter((c) => wlSet.has(c.symbol) && c.callEv).length;
         const results = allCards.filter((c) => wlSet.has(c.symbol) && c.resultEv).length;
         const regLinks = allCards.filter((c) => c.registrationUrl).length;
@@ -1382,18 +1445,18 @@
 
       function renderBadges(item, compact) {
         const parts = [];
-        if (item.resultEv) {
-          parts.push(`<span class="badge badge-result">RESULTS</span>`);
-        }
-        if (item.callEv) {
-          if (item.callEv.isQuarterlyCall === false) {
-            parts.push(`<span class="badge badge-meet">${compact ? "MEET" : "INVESTOR MEET"}</span>`);
-          } else {
+        if (item.isAcquisition) {
+          parts.push(`<span class="badge badge-acq">${compact ? "M&amp;A CALL" : "ACQUISITION CALL"}</span>`);
+        } else {
+          if (item.resultEv) {
+            parts.push(`<span class="badge badge-result">RESULTS</span>`);
+          }
+          if (item.callEv) {
             parts.push(`<span class="badge badge-call">${compact ? "CALL" : "EARNINGS CALL"}</span>`);
           }
-        }
-        if (item.differentDates) {
-          parts.push(`<span class="badge badge-split">${compact ? "DIFF DATES" : "DIFFERENT DATES"}</span>`);
+          if (item.differentDates) {
+            parts.push(`<span class="badge badge-split">${compact ? "DIFF DATES" : "DIFFERENT DATES"}</span>`);
+          }
         }
         if (item.callEv && item.platform && item.platform !== "Schedule") {
           parts.push(`<span class="badge ${platformBadgeClass(item.platform)}">${escapeHtml(item.platform)}</span>`);
@@ -1406,6 +1469,19 @@
       function renderScheduleBlock(item) {
         const resCd = item.resultDate ? countdownInfo(item.resultDate) : { label: "", urgent: false };
         const callCd = item.callDate ? countdownInfo(item.callDate) : { label: "", urgent: false };
+
+        if (item.isAcquisition) {
+          return `
+            <div class="schedule-box acq-highlight">
+              <div class="schedule-row">
+                <div class="schedule-left">
+                  <span class="sched-pill acq">M&amp;A Call</span>
+                  <span class="sched-date">${escapeHtml(formatDisplayDate(item.callDate))}${item.callTime ? ` &bull; ${escapeHtml(item.callTime)}` : ""}</span>
+                </div>
+                ${callCd.label ? `<span class="countdown ${callCd.urgent ? "urgent" : ""}">${escapeHtml(callCd.label)}</span>` : ""}
+              </div>
+            </div>`;
+        }
 
         if (item.differentDates) {
           return `
@@ -1447,12 +1523,11 @@
         }
 
         if (item.callEv) {
-          const isMeet = item.callEv.isQuarterlyCall === false;
           return `
             <div class="schedule-box">
               <div class="schedule-row">
                 <div class="schedule-left">
-                  <span class="sched-pill ${isMeet ? "meet" : "call"}">${isMeet ? "Meet" : "Call"}</span>
+                  <span class="sched-pill call">Call</span>
                   <span class="sched-date">${escapeHtml(formatDisplayDate(item.callDate))}${item.callTime ? ` &bull; ${escapeHtml(item.callTime)}` : ""}</span>
                 </div>
                 ${callCd.label ? `<span class="countdown ${callCd.urgent ? "urgent" : ""}">${escapeHtml(callCd.label)}</span>` : ""}
@@ -1491,20 +1566,21 @@
         const filtered = getFilteredCards();
         const wlSet = new Set(state.watchlist);
 
-        el("countMeta").textContent = `${filtered.length} company card(s) shown` +
+        el("countMeta").textContent = `${filtered.length} card(s) shown` +
           (state.tab === "WATCHLIST" ? " in watchlist" : "");
-        el("sourceMeta").textContent = state.source ? `Source: ${state.source} • Auto-updates hourly` : "Auto-updates hourly";
+        el("sourceMeta").textContent = state.source
+          ? `Source: ${state.source} • Results, Quarterly & M&A Calls only`
+          : "Tracks Result Dates, Quarterly Earnings Calls & Acquisition Calls";
         el("viewToggleBtn").textContent = state.viewMode === "cards" ? "Table View" : "Card View";
-        el("quarterlyOnlyBtn").classList.toggle("active-toggle", state.quarterlyOnly);
 
         const container = el("contentArea");
         if (filtered.length === 0) {
           container.innerHTML = `
             <div class="empty">
-              <h3>No matching companies yet</h3>
+              <h3>No matching events yet</h3>
               <p>${state.tab === "WATCHLIST"
-                ? "Add companies to your watchlist or switch to 'All Market' to browse recent NSE filings."
-                : "Try clearing your search filter or disabling 'Results Calls Only'."}</p>
+                ? "Add companies to your watchlist or switch to 'All Market' to browse upcoming results &amp; calls."
+                : "Try clearing your search filter or refreshing once new filings arrive."}</p>
               <div style="display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center;">
                 ${state.tab === "WATCHLIST"
                   ? `<button class="btn btn-primary" type="button" data-action="open-wl">Edit Watchlist</button>
@@ -1557,8 +1633,8 @@
                   <div style="display:inline-flex;gap:6px;flex-wrap:wrap;">
                     ${reg ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(reg)}" target="_blank" rel="noopener noreferrer">Register</a>` : ""}
                     ${renderPdfButtons(item, true)}
-                    ${canAddCal ? `<a class="btn btn-sm" href="${escapeHtml(googleCalendarUrl(item.callEv, item.resultEv))}" target="_blank" rel="noopener noreferrer" title="Add Earnings Call to Google Calendar">GCal</a>` : ""}
-                    ${canAddCal ? `<button class="btn btn-sm" type="button" data-ics-sym="${escapeHtml(item.symbol)}" title="Download Earnings Call .ics invite">.ics</button>` : ""}
+                    ${canAddCal ? `<a class="btn btn-sm" href="${escapeHtml(googleCalendarUrl(item.callEv, item.resultEv))}" target="_blank" rel="noopener noreferrer" title="Add Call to Google Calendar">GCal</a>` : ""}
+                    ${canAddCal ? `<button class="btn btn-sm" type="button" data-ics-id="${escapeHtml(item.cardId)}" title="Download Call .ics invite">.ics</button>` : ""}
                   </div>
                 </td>
               </tr>`;
@@ -1586,9 +1662,10 @@
           const isStarred = wlSet.has(item.symbol);
           const reg = safeUrl(item.registrationUrl);
           const canAddCal = Boolean(item.callEv && item.callDate);
+          const extraClass = item.isAcquisition ? "acq-card" : (item.differentDates ? "split-dates" : "");
 
           return `
-            <article class="event-card ${item.differentDates ? "split-dates" : ""}">
+            <article class="event-card ${extraClass}">
               <div class="card-top">
                 <div class="badges">${renderBadges(item, false)}</div>
               </div>
@@ -1611,8 +1688,8 @@
               <div class="card-actions">
                 ${reg ? `<a class="btn btn-primary" href="${escapeHtml(reg)}" target="_blank" rel="noopener noreferrer">Register / Join ↗</a>` : ""}
                 ${renderPdfButtons(item, false)}
-                ${canAddCal ? `<a class="btn" href="${escapeHtml(googleCalendarUrl(item.callEv, item.resultEv))}" target="_blank" rel="noopener noreferrer" title="Add Earnings Call to Google Calendar">GCal</a>` : ""}
-                ${canAddCal ? `<button class="btn" type="button" data-ics-sym="${escapeHtml(item.symbol)}" title="Download Earnings Call .ics calendar file">.ics</button>` : ""}
+                ${canAddCal ? `<a class="btn" href="${escapeHtml(googleCalendarUrl(item.callEv, item.resultEv))}" target="_blank" rel="noopener noreferrer" title="Add Call to Google Calendar">GCal</a>` : ""}
+                ${canAddCal ? `<button class="btn" type="button" data-ics-id="${escapeHtml(item.cardId)}" title="Download Call .ics calendar file">.ics</button>` : ""}
               </div>
 
               <div class="filed-meta">
@@ -1637,7 +1714,6 @@
         el("wlClearSearchBtn").hidden = rawInput.length === 0;
         el("wlDrawerCount").textContent = state.watchlist.length;
 
-        // 1. Live Search Results — ALWAYS right at the top when typing!
         const searchSection = el("wlSearchSection");
         const suggestionsSection = el("wlSuggestionsSection");
 
@@ -1727,7 +1803,6 @@
               }).join("");
         }
 
-        // 2. Compact Watchlist Chips (clean & never blocks search results)
         el("wlCurrentList").innerHTML = state.watchlist.length === 0
           ? `<div style="color:var(--text-muted);font-size:13px;">No stocks added yet. Search above to add companies.</div>`
           : state.watchlist.map((sym) => {
@@ -1776,7 +1851,7 @@
       function exportCsv() {
         const rows = getFilteredCards();
         const headers = [
-          "Symbol", "Company", "ResultsDate", "CallDate", "CallTime",
+          "Symbol", "Company", "Category", "ResultsDate", "CallDate", "CallTime",
           "DifferentDates", "Platform", "RegistrationURL", "CallPDF", "ResultsPDF", "Summary", "Notes", "FiledDate"
         ];
         const escCsv = (v) => {
@@ -1786,9 +1861,13 @@
         };
         const lines = [headers.join(",")];
         rows.forEach((item) => {
+          const cat = item.isAcquisition
+            ? "Acquisition Call"
+            : (item.hasBoth ? "Results & Earnings Call" : (item.callEv ? "Earnings Call" : "Results Date"));
           lines.push([
             item.symbol,
             item.company,
+            cat,
             item.resultDate,
             item.callDate,
             item.callTime,
@@ -1811,7 +1890,7 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast(`Exported ${rows.length} company row(s) to CSV`);
+        showToast(`Exported ${rows.length} row(s) to CSV`);
       }
 
       function exportWatchlistJson() {
@@ -1844,10 +1923,14 @@
 
           if (!earnRes.ok) throw new Error(`HTTP ${earnRes.status} loading data/earnings.json`);
           const earnData = await earnRes.json();
-          state.events = (Array.isArray(earnData.events) ? earnData.events : []).map((ev) => ({
-            ...ev,
-            symbol: resolveAlias(ev.symbol)
-          }));
+          const rawEvents = Array.isArray(earnData.events) ? earnData.events : [];
+          state.events = rawEvents
+            .map((ev) => ({
+              ...ev,
+              symbol: resolveAlias(ev.symbol),
+              callKind: ev.type === "EARNINGS_CALL" ? inferCallKind(ev) : ""
+            }))
+            .filter(isTrackedEvent);
           state.updatedAt = earnData.updatedAt || "";
           state.source = earnData.source || "NSE India";
           state.loaded = true;
@@ -1909,11 +1992,6 @@
 
       el("searchInput").addEventListener("input", (e) => {
         state.query = e.target.value;
-        renderEvents();
-      });
-
-      el("quarterlyOnlyBtn").addEventListener("click", () => {
-        state.quarterlyOnly = !state.quarterlyOnly;
         renderEvents();
       });
 
@@ -2014,9 +2092,9 @@
         const star = e.target.closest("[data-star]");
         if (star) return toggleWatchlistSymbol(star.dataset.star);
 
-        const icsBtn = e.target.closest("[data-ics-sym]");
+        const icsBtn = e.target.closest("[data-ics-id]");
         if (icsBtn) {
-          const card = buildCompanyCards(state.quarterlyOnly).find((c) => c.symbol === icsBtn.dataset.icsSym);
+          const card = buildCompanyCards().find((c) => c.cardId === icsBtn.dataset.icsId);
           if (card && card.callEv && card.callDate) {
             downloadIcs(card.callEv, card.resultEv);
           }
@@ -2038,7 +2116,6 @@
           }
           if (type === "clear-search") {
             state.query = "";
-            state.quarterlyOnly = false;
             el("searchInput").value = "";
             renderEvents();
           }
