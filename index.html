@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EarningsPulse — Upcoming Results &amp; Earnings Calls</title>
+  <title>Earnings Tracker — Upcoming Results &amp; Earnings Calls</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Crect x='14' y='34' width='8' height='16' rx='2' fill='%2310B981'/%3E%3Crect x='26' y='26' width='8' height='24' rx='2' fill='%2314B8A6'/%3E%3Crect x='38' y='18' width='8' height='32' rx='2' fill='%2334D399'/%3E%3Ccircle cx='51' cy='16' r='4' fill='%2338BDF8'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -25,6 +25,8 @@
       --blue-soft: rgba(59, 130, 246, 0.16);
       --amber: #f59e0b;
       --amber-soft: rgba(245, 158, 11, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
       --danger: #f43f5e;
       --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
       --radius: 14px;
@@ -49,6 +51,8 @@
       --blue-soft: rgba(37, 99, 235, 0.12);
       --amber: #d97706;
       --amber-soft: rgba(217, 119, 6, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
       --danger: #e11d48;
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
@@ -311,7 +315,7 @@
 
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(355px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
       gap: 14px;
     }
 
@@ -322,7 +326,7 @@
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 12px;
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -332,12 +336,17 @@
       box-shadow: var(--shadow);
     }
 
+    .event-card.split-dates {
+      border-color: color-mix(in srgb, var(--purple) 45%, var(--border));
+    }
+
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .badge {
       display: inline-flex;
       align-items: center;
+      gap: 4px;
       padding: 3px 8px;
       border-radius: 7px;
       font-size: 11px;
@@ -350,6 +359,7 @@
     .badge-result { background: var(--amber-soft); color: var(--amber); }
     .badge-diamond { background: var(--cyan-soft); color: var(--cyan); }
     .badge-zoom { background: var(--blue-soft); color: var(--blue); }
+    .badge-split { background: var(--purple-soft); color: var(--purple); }
     .badge-neutral { background: var(--surface-2); color: var(--text-muted); }
 
     .countdown {
@@ -385,16 +395,67 @@
       color: var(--amber);
     }
 
-    .datetime {
+    /* Unified Schedule Box */
+    .schedule-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .schedule-box.split-highlight {
+      background: color-mix(in srgb, var(--purple-soft) 35%, var(--surface-2));
+      border-color: color-mix(in srgb, var(--purple) 40%, var(--border));
+    }
+
+    .split-banner {
       display: flex;
       align-items: center;
-      gap: 7px;
-      font-size: 13.5px;
-      font-weight: 600;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--purple);
+      padding-bottom: 5px;
+      border-bottom: 1px dashed color-mix(in srgb, var(--purple) 35%, var(--border));
+    }
+
+    .schedule-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .schedule-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .sched-pill {
+      font-size: 10px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .sched-pill.res { background: var(--amber-soft); color: var(--amber); }
+    .sched-pill.call { background: var(--primary-soft); color: var(--primary); }
+    .sched-pill.meet { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .sched-date {
+      font-size: 13px;
+      font-weight: 650;
       color: var(--text);
       font-variant-numeric: tabular-nums;
     }
-    .datetime svg { color: var(--primary); flex-shrink: 0; }
 
     .summary {
       font-size: 13px;
@@ -440,7 +501,7 @@
       overflow-x: auto;
     }
 
-    table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; font-size: 13px; }
 
     th {
       text-align: left;
@@ -467,6 +528,7 @@
     .empty h3 { margin: 0 0 6px; font-size: 17px; }
     .empty p { margin: 0 0 16px; color: var(--text-muted); font-size: 13.5px; }
 
+    /* Drawer Overlay & Redesigned Watchlist Drawer */
     .overlay {
       display: none;
       position: fixed;
@@ -481,7 +543,7 @@
       position: fixed;
       top: 0;
       right: 0;
-      width: min(430px, 100vw);
+      width: min(440px, 100vw);
       height: 100vh;
       background: var(--bg-elevated);
       border-left: 1px solid var(--border);
@@ -495,7 +557,7 @@
     .drawer.open { transform: translateX(0); }
 
     .drawer-head {
-      padding: 18px 20px;
+      padding: 16px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -503,13 +565,62 @@
     }
     .drawer-head h2 { margin: 0; font-size: 17px; }
 
+    .drawer-search-sticky {
+      padding: 14px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+      flex-shrink: 0;
+    }
+
+    .wl-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .wl-search-wrap .search-ico {
+      position: absolute;
+      left: 12px;
+      color: var(--text-soft);
+      pointer-events: none;
+    }
+
+    .wl-search-wrap .input {
+      padding: 10px 36px 10px 36px;
+      font-size: 13.5px;
+      border-radius: 11px;
+    }
+
+    .wl-clear-btn {
+      position: absolute;
+      right: 8px;
+      border: 0;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .wl-clear-btn:hover { color: var(--text); }
+
+    .wl-search-hint {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-soft);
+    }
+
     .drawer-body {
-      padding: 16px 20px;
+      padding: 14px 20px 18px;
       overflow-y: auto;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
     .drawer-foot {
@@ -530,10 +641,69 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 10px 12px;
+      padding: 9px 12px;
+    }
+
+    .sym-item.in-wl {
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+      background: color-mix(in srgb, var(--primary-soft) 30%, var(--surface));
     }
 
     .sym-item-name { font-size: 12px; color: var(--text-muted); }
+
+    /* Compact Watchlist Chips */
+    .wl-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .wl-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 8px 5px 11px;
+      font-size: 12.5px;
+      font-weight: 650;
+    }
+
+    .wl-chip-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .wl-chip-remove {
+      border: 0;
+      background: transparent;
+      color: var(--text-soft);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+    }
+    .wl-chip-remove:hover {
+      background: rgba(244, 63, 94, 0.16);
+      color: var(--danger);
+    }
+
+    .section-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
 
     .section-label {
       font-size: 11px;
@@ -541,8 +711,9 @@
       letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--text-soft);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
+    .section-head-row .section-label { margin-bottom: 0; }
 
     .toast {
       position: fixed;
@@ -597,7 +768,7 @@
           </svg>
         </div>
         <div>
-          <h1>EarningsPulse</h1>
+          <h1>Earnings Tracker</h1>
           <div class="brand-sub">
             <span class="pulse-dot" id="statusDot"></span>
             <span id="updatedLabel">Loading filings…</span>
@@ -698,7 +869,7 @@
     <span>DiamondPass™ links require a quick manual CAPTCHA in your browser.</span>
   </footer>
 
-  <!-- Watchlist Drawer -->
+  <!-- Redesigned Watchlist Drawer -->
   <div class="overlay" id="drawerOverlay"></div>
   <aside class="drawer" id="watchlistDrawer" aria-label="Manage watchlist" aria-hidden="true">
     <div class="drawer-head">
@@ -707,24 +878,42 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <div class="drawer-body">
-      <div>
-        <div class="section-label">Add Company or NSE Symbol</div>
-        <input class="input" id="wlSearchInput" type="text" placeholder="Type name or ticker (e.g. TCS, HCLTECH, INFY)" />
+
+    <!-- Sticky Search Bar (Results always appear immediately below this) -->
+    <div class="drawer-search-sticky">
+      <div class="wl-search-wrap">
+        <svg class="search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input class="input" id="wlSearchInput" type="text" autocomplete="off" placeholder="Search NSE company or ticker to add…" />
+        <button class="wl-clear-btn" id="wlClearSearchBtn" type="button" aria-label="Clear search" hidden>&times;</button>
+      </div>
+      <div class="wl-search-hint">Matches appear right below as you type. Press Enter to quick-add top match.</div>
+    </div>
+
+    <div class="drawer-body" id="wlDrawerBody">
+      <!-- Live Search Results (shown at the very top when typing) -->
+      <div id="wlSearchSection" hidden>
+        <div class="section-head-row">
+          <div class="section-label" id="wlSearchResultsLabel">Search Results</div>
+        </div>
+        <div id="wlAddCustomWrap" style="margin-bottom:7px;" hidden></div>
+        <div class="sym-list" id="wlSearchResultsList"></div>
       </div>
 
-      <div id="wlAddCustomWrap" hidden></div>
-
-      <div>
-        <div class="section-label">Your Watchlist (<span id="wlDrawerCount">0</span>)</div>
-        <div class="sym-list" id="wlCurrentList"></div>
+      <!-- Compact Watchlist Chips -->
+      <div id="wlCurrentSection">
+        <div class="section-head-row">
+          <div class="section-label">Your Watchlist (<span id="wlDrawerCount">0</span>)</div>
+        </div>
+        <div class="wl-chips" id="wlCurrentList"></div>
       </div>
 
-      <div>
-        <div class="section-label" id="wlSuggestionsLabel">Suggestions</div>
+      <!-- Quick Suggestions (shown when search box is empty) -->
+      <div id="wlSuggestionsSection">
+        <div class="section-label" id="wlSuggestionsLabel">Quick Add — Active Companies</div>
         <div class="sym-list" id="wlSuggestionsList"></div>
       </div>
 
+      <!-- Backup / Transfer -->
       <div>
         <div class="section-label">Backup / Transfer</div>
         <div style="display:flex;gap:8px;">
@@ -734,6 +923,7 @@
         </div>
       </div>
     </div>
+
     <div class="drawer-foot">
       <button class="btn" id="resetDefaultBtn" type="button" style="flex:1;">Reset Team Default</button>
       <button class="btn btn-primary" id="drawerShareBtn" type="button" style="flex:1;">Copy Share Link</button>
@@ -744,6 +934,7 @@
 
   <script>
     (function () {
+      // Keep storage keys unchanged so existing browser watchlists are preserved.
       const STORAGE_WATCHLIST = "earningspulse_watchlist_v1";
       const STORAGE_THEME = "earningspulse_theme_v1";
       const STORAGE_VIEW = "earningspulse_view_v1";
@@ -897,7 +1088,7 @@
         const diffDays = Math.round((evUtc - todayUtc) / 86400000);
         if (diffDays === 0) return { label: "Today", urgent: true };
         if (diffDays === 1) return { label: "Tomorrow", urgent: true };
-        if (diffDays > 1) return { label: `In ${diffDays} days`, urgent: diffDays <= 3 };
+        if (diffDays > 1) return { label: `In ${diffDays}d`, urgent: diffDays <= 3 };
         if (diffDays === -1) return { label: "Yesterday", urgent: false };
         return { label: `${-diffDays}d ago`, urgent: false };
       }
@@ -964,49 +1155,54 @@
         };
       }
 
-      function googleCalendarUrl(ev) {
-        const typeLabel = ev.type === "RESULT_DATE" ? "Results" : "Earnings Call";
-        const title = `${ev.symbol} — ${typeLabel}`;
-        const dates = parseEventStartDatesForCalendar(ev);
+      // Calendar helpers are strictly for Earnings Call events.
+      function googleCalendarUrl(callEv, resultEv) {
+        const title = `${callEv.symbol} — Earnings Call`;
+        const dates = parseEventStartDatesForCalendar(callEv);
         const details = [
-          ev.summary || "",
-          ev.registrationUrl ? `\nRegister / Join:\n${ev.registrationUrl}` : "",
-          ev.pdfUrl ? `\nNSE Filing PDF:\n${ev.pdfUrl}` : "",
-          ev.notes ? `\nNotes: ${ev.notes}` : ""
-        ].join("");
+          callEv.summary || "",
+          (resultEv && resultEv.eventDate && resultEv.eventDate !== callEv.eventDate)
+            ? `\nResults Date: ${formatDisplayDate(resultEv.eventDate)}`
+            : "",
+          callEv.registrationUrl ? `\nRegister / Join:\n${callEv.registrationUrl}` : "",
+          callEv.pdfUrl ? `\nNSE Filing PDF:\n${callEv.pdfUrl}` : "",
+          callEv.notes ? `\nNotes: ${callEv.notes}` : ""
+        ].filter(Boolean).join("");
         const params = new URLSearchParams({
           action: "TEMPLATE",
           text: title,
           dates: dates.hasTime ? `${dates.start}/${dates.end}` : `${dates.isoCompact}/${dates.nextDayCompact}`,
           details,
-          location: ev.platform || ""
+          location: callEv.platform || ""
         });
         return `https://calendar.google.com/calendar/render?${params.toString()}`;
       }
 
-      function downloadIcs(ev) {
+      function downloadIcs(callEv, resultEv) {
         const esc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
-        const typeLabel = ev.type === "RESULT_DATE" ? "Results" : "Earnings Call";
-        const dates = parseEventStartDatesForCalendar(ev);
+        const dates = parseEventStartDatesForCalendar(callEv);
         const dtStartLine = dates.hasTime ? `DTSTART:${dates.start}` : `DTSTART;VALUE=DATE:${dates.isoCompact}`;
         const dtEndLine = dates.hasTime ? `DTEND:${dates.end}` : `DTEND;VALUE=DATE:${dates.nextDayCompact}`;
         const desc = [
-          ev.summary || "",
-          ev.registrationUrl ? `Register: ${ev.registrationUrl}` : "",
-          ev.pdfUrl ? `PDF: ${ev.pdfUrl}` : "",
-          ev.notes ? `Notes: ${ev.notes}` : ""
+          callEv.summary || "",
+          (resultEv && resultEv.eventDate && resultEv.eventDate !== callEv.eventDate)
+            ? `Results Date: ${formatDisplayDate(resultEv.eventDate)}`
+            : "",
+          callEv.registrationUrl ? `Register: ${callEv.registrationUrl}` : "",
+          callEv.pdfUrl ? `PDF: ${callEv.pdfUrl}` : "",
+          callEv.notes ? `Notes: ${callEv.notes}` : ""
         ].filter(Boolean).join("\n");
         const ics = [
           "BEGIN:VCALENDAR",
           "VERSION:2.0",
-          "PRODID:-//EarningsPulse//EN",
+          "PRODID:-//Earnings Tracker//EN",
           "BEGIN:VEVENT",
-          `UID:${ev.id || ev.symbol}-${Date.now()}@earningspulse`,
+          `UID:${callEv.id || callEv.symbol}-${Date.now()}@earningstracker`,
           dtStartLine,
           dtEndLine,
-          `SUMMARY:${esc(ev.symbol + " - " + typeLabel)}`,
+          `SUMMARY:${esc(callEv.symbol + " - Earnings Call")}`,
           `DESCRIPTION:${esc(desc)}`,
-          `LOCATION:${esc(ev.platform || "")}`,
+          `LOCATION:${esc(callEv.platform || "")}`,
           "END:VEVENT",
           "END:VCALENDAR"
         ].join("\r\n");
@@ -1014,7 +1210,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `${ev.symbol}-${ev.eventDate || "event"}.ics`;
+        a.download = `${callEv.symbol}-earnings-call-${callEv.eventDate || "event"}.ics`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1029,34 +1225,141 @@
         return "badge-neutral";
       }
 
-      function getFilteredEvents() {
-        const wlSet = new Set(state.watchlist);
-        const q = state.query.trim().toLowerCase();
+      function pickBestResult(list, todayIso) {
+        if (!list.length) return null;
+        return list.slice().sort((a, b) => {
+          const aUp = a.eventDate && a.eventDate >= todayIso ? 0 : (a.eventDate ? 2 : 1);
+          const bUp = b.eventDate && b.eventDate >= todayIso ? 0 : (b.eventDate ? 2 : 1);
+          if (aUp !== bUp) return aUp - bUp;
+          const aPdf = a.pdfUrl ? 0 : 1;
+          const bPdf = b.pdfUrl ? 0 : 1;
+          if (a.eventDate === b.eventDate && aPdf !== bPdf) return aPdf - bPdf;
+          return (a.eventDate || "9999-99-99").localeCompare(b.eventDate || "9999-99-99");
+        })[0];
+      }
 
-        let list = state.events.filter((ev) => {
-          if (state.tab === "WATCHLIST" && !wlSet.has(ev.symbol)) return false;
-          if (state.tab === "CALLS" && ev.type !== "EARNINGS_CALL") return false;
-          if (state.tab === "RESULTS" && ev.type !== "RESULT_DATE") return false;
-          if (state.quarterlyOnly && ev.type === "EARNINGS_CALL" && ev.isQuarterlyCall === false) {
-            return false;
-          }
-          if (q) {
-            const hay = `${ev.symbol} ${ev.company} ${ev.platform} ${ev.summary} ${ev.notes}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        });
-
-        list = list.slice().sort((a, b) => {
-          if (state.sort === "RECENT") {
-            const fa = `${a.filedDate || ""} ${a.filedTimeIst || ""}`;
-            const fb = `${b.filedDate || ""} ${b.filedTimeIst || ""}`;
-            return fb.localeCompare(fa);
-          }
+      function pickBestCall(list, todayIso) {
+        if (!list.length) return null;
+        return list.slice().sort((a, b) => {
+          const aUp = a.eventDate && a.eventDate >= todayIso ? 0 : (a.eventDate ? 2 : 1);
+          const bUp = b.eventDate && b.eventDate >= todayIso ? 0 : (b.eventDate ? 2 : 1);
+          if (aUp !== bUp) return aUp - bUp;
+          const aQ = a.isQuarterlyCall === false ? 1 : 0;
+          const bQ = b.isQuarterlyCall === false ? 1 : 0;
+          if (aQ !== bQ) return aQ - bQ;
+          const aReg = a.registrationUrl ? 0 : 1;
+          const bReg = b.registrationUrl ? 0 : 1;
+          if (aReg !== bReg) return aReg - bReg;
           const da = a.eventDate || "9999-99-99";
           const db = b.eventDate || "9999-99-99";
           if (da !== db) return da.localeCompare(db);
           return timeToMinutes(a.eventTime) - timeToMinutes(b.eventTime);
+        })[0];
+      }
+
+      // Merge Results & Earnings Call filings into ONE unified card per company.
+      function buildCompanyCards(respectQuarterlyFilter) {
+        const todayIso = getTodayIstIso();
+        const bySymbol = new Map();
+
+        state.events.forEach((ev) => {
+          if (respectQuarterlyFilter && ev.type === "EARNINGS_CALL" && ev.isQuarterlyCall === false) {
+            return;
+          }
+          const sym = ev.symbol;
+          if (!bySymbol.has(sym)) {
+            bySymbol.set(sym, { symbol: sym, results: [], calls: [] });
+          }
+          const bucket = bySymbol.get(sym);
+          if (ev.type === "RESULT_DATE") bucket.results.push(ev);
+          else bucket.calls.push(ev);
+        });
+
+        const cards = [];
+        bySymbol.forEach((bucket) => {
+          const resultEv = pickBestResult(bucket.results, todayIso);
+          const callEv = pickBestCall(bucket.calls, todayIso);
+          if (!resultEv && !callEv) return;
+
+          const primary = callEv || resultEv;
+          const resultDate = resultEv ? (resultEv.eventDate || "") : "";
+          const callDate = callEv ? (callEv.eventDate || "") : "";
+          const hasBoth = Boolean(resultEv && callEv);
+          const differentDates = Boolean(hasBoth && resultDate && callDate && resultDate !== callDate);
+
+          const dates = [resultDate, callDate].filter(Boolean);
+          const upcoming = dates.filter((d) => d >= todayIso).sort();
+          const soonestDate = upcoming.length ? upcoming[0] : (dates.sort()[0] || "");
+
+          const filedPairs = [resultEv, callEv]
+            .filter(Boolean)
+            .map((e) => ({ date: e.filedDate || "", time: e.filedTimeIst || "", key: `${e.filedDate || ""} ${e.filedTimeIst || ""}` }))
+            .sort((a, b) => b.key.localeCompare(a.key));
+          const latestFiled = filedPairs[0] || { date: "", time: "", key: "" };
+
+          const notes = Array.from(new Set(
+            [callEv && callEv.notes, resultEv && resultEv.notes].filter(Boolean)
+          )).join(" ");
+
+          cards.push({
+            symbol: bucket.symbol,
+            company: (callEv && callEv.company) || (resultEv && resultEv.company) || bucket.symbol,
+            isin: (callEv && callEv.isin) || (resultEv && resultEv.isin) || "",
+            resultEv,
+            callEv,
+            hasBoth,
+            differentDates,
+            resultDate,
+            callDate,
+            callTime: callEv ? (callEv.eventTime || "") : "",
+            platform: callEv ? (callEv.platform || "Schedule") : "Board Meeting",
+            registrationUrl: callEv ? (callEv.registrationUrl || "") : "",
+            summary: (callEv && callEv.summary) || (resultEv && resultEv.summary) || "",
+            notes,
+            soonestDate,
+            sortTimeMin: callEv ? timeToMinutes(callEv.eventTime) : 9999,
+            latestFiledDate: latestFiled.date,
+            latestFiledTime: latestFiled.time,
+            latestFiledKey: latestFiled.key,
+            searchHay: [
+              bucket.symbol,
+              primary.company,
+              callEv && callEv.platform,
+              callEv && callEv.summary,
+              resultEv && resultEv.summary,
+              notes
+            ].filter(Boolean).join(" ").toLowerCase()
+          });
+        });
+
+        return cards;
+      }
+
+      function getFilteredCards() {
+        const wlSet = new Set(state.watchlist);
+        const q = state.query.trim().toLowerCase();
+        const cards = buildCompanyCards(state.quarterlyOnly);
+
+        let list = cards.filter((item) => {
+          if (state.tab === "WATCHLIST" && !wlSet.has(item.symbol)) return false;
+          if (state.tab === "CALLS" && !item.callEv) return false;
+          if (state.tab === "RESULTS" && !item.resultEv) return false;
+          if (q && !item.searchHay.includes(q)) return false;
+          return true;
+        });
+
+        const todayIso = getTodayIstIso();
+        list.sort((a, b) => {
+          if (state.sort === "RECENT") {
+            return b.latestFiledKey.localeCompare(a.latestFiledKey);
+          }
+          const aBucket = a.soonestDate ? (a.soonestDate >= todayIso ? 0 : 2) : 1;
+          const bBucket = b.soonestDate ? (b.soonestDate >= todayIso ? 0 : 2) : 1;
+          if (aBucket !== bBucket) return aBucket - bBucket;
+          const da = a.soonestDate || "9999-99-99";
+          const db = b.soonestDate || "9999-99-99";
+          if (da !== db) return da.localeCompare(db);
+          return a.sortTimeMin - b.sortTimeMin;
         });
 
         return list;
@@ -1066,9 +1369,10 @@
         el("wlCountBtn").textContent = state.watchlist.length;
         if (!state.loaded) return;
         const wlSet = new Set(state.watchlist);
-        const calls = state.events.filter((e) => wlSet.has(e.symbol) && e.type === "EARNINGS_CALL").length;
-        const results = state.events.filter((e) => wlSet.has(e.symbol) && e.type === "RESULT_DATE").length;
-        const regLinks = state.events.filter((e) => e.registrationUrl).length;
+        const allCards = buildCompanyCards(false);
+        const calls = allCards.filter((c) => wlSet.has(c.symbol) && c.callEv).length;
+        const results = allCards.filter((c) => wlSet.has(c.symbol) && c.resultEv).length;
+        const regLinks = allCards.filter((c) => c.registrationUrl).length;
 
         el("statCalls").textContent = calls;
         el("statResults").textContent = results;
@@ -1076,22 +1380,118 @@
         el("statTracked").textContent = state.watchlist.length;
       }
 
-      function renderTypeBadge(ev, compact) {
-        if (ev.type === "RESULT_DATE") {
-          return `<span class="badge badge-result">RESULTS</span>`;
+      function renderBadges(item, compact) {
+        const parts = [];
+        if (item.resultEv) {
+          parts.push(`<span class="badge badge-result">RESULTS</span>`);
         }
-        if (ev.isQuarterlyCall === false) {
-          return `<span class="badge badge-meet">${compact ? "MEET" : "INVESTOR MEET"}</span>`;
+        if (item.callEv) {
+          if (item.callEv.isQuarterlyCall === false) {
+            parts.push(`<span class="badge badge-meet">${compact ? "MEET" : "INVESTOR MEET"}</span>`);
+          } else {
+            parts.push(`<span class="badge badge-call">${compact ? "CALL" : "EARNINGS CALL"}</span>`);
+          }
         }
-        return `<span class="badge badge-call">${compact ? "CALL" : "EARNINGS CALL"}</span>`;
+        if (item.differentDates) {
+          parts.push(`<span class="badge badge-split">${compact ? "DIFF DATES" : "DIFFERENT DATES"}</span>`);
+        }
+        if (item.callEv && item.platform && item.platform !== "Schedule") {
+          parts.push(`<span class="badge ${platformBadgeClass(item.platform)}">${escapeHtml(item.platform)}</span>`);
+        } else if (!item.callEv) {
+          parts.push(`<span class="badge badge-neutral">Board Meeting</span>`);
+        }
+        return parts.join("");
+      }
+
+      function renderScheduleBlock(item) {
+        const resCd = item.resultDate ? countdownInfo(item.resultDate) : { label: "", urgent: false };
+        const callCd = item.callDate ? countdownInfo(item.callDate) : { label: "", urgent: false };
+
+        if (item.differentDates) {
+          return `
+            <div class="schedule-box split-highlight">
+              <div class="split-banner">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                Results &amp; Earnings Call are on different dates
+              </div>
+              <div class="schedule-row">
+                <div class="schedule-left">
+                  <span class="sched-pill res">Results</span>
+                  <span class="sched-date">${escapeHtml(formatDisplayDate(item.resultDate))}</span>
+                </div>
+                ${resCd.label ? `<span class="countdown ${resCd.urgent ? "urgent" : ""}">${escapeHtml(resCd.label)}</span>` : ""}
+              </div>
+              <div class="schedule-row">
+                <div class="schedule-left">
+                  <span class="sched-pill call">Call</span>
+                  <span class="sched-date">${escapeHtml(formatDisplayDate(item.callDate))}${item.callTime ? ` &bull; ${escapeHtml(item.callTime)}` : ""}</span>
+                </div>
+                ${callCd.label ? `<span class="countdown ${callCd.urgent ? "urgent" : ""}">${escapeHtml(callCd.label)}</span>` : ""}
+              </div>
+            </div>`;
+        }
+
+        if (item.hasBoth) {
+          const sharedDate = item.callDate || item.resultDate;
+          const cd = countdownInfo(sharedDate);
+          return `
+            <div class="schedule-box">
+              <div class="schedule-row">
+                <div class="schedule-left">
+                  <span class="sched-pill call">Results &amp; Call</span>
+                  <span class="sched-date">${escapeHtml(formatDisplayDate(sharedDate))}${item.callTime ? ` &bull; ${escapeHtml(item.callTime)}` : ""}</span>
+                </div>
+                ${cd.label ? `<span class="countdown ${cd.urgent ? "urgent" : ""}">${escapeHtml(cd.label)}</span>` : ""}
+              </div>
+            </div>`;
+        }
+
+        if (item.callEv) {
+          const isMeet = item.callEv.isQuarterlyCall === false;
+          return `
+            <div class="schedule-box">
+              <div class="schedule-row">
+                <div class="schedule-left">
+                  <span class="sched-pill ${isMeet ? "meet" : "call"}">${isMeet ? "Meet" : "Call"}</span>
+                  <span class="sched-date">${escapeHtml(formatDisplayDate(item.callDate))}${item.callTime ? ` &bull; ${escapeHtml(item.callTime)}` : ""}</span>
+                </div>
+                ${callCd.label ? `<span class="countdown ${callCd.urgent ? "urgent" : ""}">${escapeHtml(callCd.label)}</span>` : ""}
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="schedule-box">
+            <div class="schedule-row">
+              <div class="schedule-left">
+                <span class="sched-pill res">Results</span>
+                <span class="sched-date">${escapeHtml(formatDisplayDate(item.resultDate))}</span>
+              </div>
+              ${resCd.label ? `<span class="countdown ${resCd.urgent ? "urgent" : ""}">${escapeHtml(resCd.label)}</span>` : ""}
+            </div>
+          </div>`;
+      }
+
+      function renderPdfButtons(item, small) {
+        const cls = small ? "btn btn-sm" : "btn";
+        const callPdf = safeUrl(item.callEv && item.callEv.pdfUrl);
+        const resPdf = safeUrl(item.resultEv && item.resultEv.pdfUrl);
+
+        if (callPdf && resPdf && callPdf !== resPdf) {
+          return `
+            <a class="${cls}" href="${escapeHtml(callPdf)}" target="_blank" rel="noopener noreferrer">Call PDF</a>
+            <a class="${cls}" href="${escapeHtml(resPdf)}" target="_blank" rel="noopener noreferrer">Results PDF</a>`;
+        }
+        const single = callPdf || resPdf;
+        return single ? `<a class="${cls}" href="${escapeHtml(single)}" target="_blank" rel="noopener noreferrer">PDF</a>` : "";
       }
 
       function renderEvents() {
         renderStats();
-        const filtered = getFilteredEvents();
+        const filtered = getFilteredCards();
         const wlSet = new Set(state.watchlist);
 
-        el("countMeta").textContent = `${filtered.length} event(s) shown` +
+        el("countMeta").textContent = `${filtered.length} company card(s) shown` +
           (state.tab === "WATCHLIST" ? " in watchlist" : "");
         el("sourceMeta").textContent = state.source ? `Source: ${state.source} • Auto-updates hourly` : "Auto-updates hourly";
         el("viewToggleBtn").textContent = state.viewMode === "cards" ? "Table View" : "Card View";
@@ -1101,7 +1501,7 @@
         if (filtered.length === 0) {
           container.innerHTML = `
             <div class="empty">
-              <h3>No matching events yet</h3>
+              <h3>No matching companies yet</h3>
               <p>${state.tab === "WATCHLIST"
                 ? "Add companies to your watchlist or switch to 'All Market' to browse recent NSE filings."
                 : "Try clearing your search filter or disabling 'Results Calls Only'."}</p>
@@ -1116,33 +1516,49 @@
         }
 
         if (state.viewMode === "table") {
-          const rows = filtered.map((ev) => {
-            const cd = countdownInfo(ev.eventDate);
-            const isStarred = wlSet.has(ev.symbol);
-            const reg = safeUrl(ev.registrationUrl);
-            const pdf = safeUrl(ev.pdfUrl);
+          const rows = filtered.map((item) => {
+            const isStarred = wlSet.has(item.symbol);
+            const reg = safeUrl(item.registrationUrl);
+            const canAddCal = Boolean(item.callEv && item.callDate);
+            const resCd = item.resultDate ? countdownInfo(item.resultDate) : { label: "", urgent: false };
+            const callCd = item.callDate ? countdownInfo(item.callDate) : { label: "", urgent: false };
+
+            let scheduleCell = "";
+            if (item.differentDates) {
+              scheduleCell = `
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <div><span class="sched-pill res">Results</span> <strong>${escapeHtml(formatDisplayDate(item.resultDate))}</strong>${resCd.label ? ` • <span class="countdown ${resCd.urgent ? "urgent" : ""}">${escapeHtml(resCd.label)}</span>` : ""}</div>
+                  <div><span class="sched-pill call">Call</span> <strong>${escapeHtml(formatDisplayDate(item.callDate))}</strong>${item.callTime ? ` ${escapeHtml(item.callTime)}` : ""}${callCd.label ? ` • <span class="countdown ${callCd.urgent ? "urgent" : ""}">${escapeHtml(callCd.label)}</span>` : ""}</div>
+                </div>`;
+            } else if (item.callEv) {
+              scheduleCell = `
+                <div style="font-weight:600;">${escapeHtml(formatDisplayDate(item.callDate || item.resultDate))}</div>
+                <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(item.callTime || "Time TBA")}${callCd.label ? ` • <span class="countdown ${callCd.urgent ? "urgent" : ""}">${escapeHtml(callCd.label)}</span>` : ""}</div>`;
+            } else {
+              scheduleCell = `
+                <div style="font-weight:600;">${escapeHtml(formatDisplayDate(item.resultDate))}</div>
+                <div style="font-size:12px;color:var(--text-muted);">Board Meeting${resCd.label ? ` • <span class="countdown ${resCd.urgent ? "urgent" : ""}">${escapeHtml(resCd.label)}</span>` : ""}</div>`;
+            }
+
             return `
               <tr>
                 <td>
-                  <button class="star-btn ${isStarred ? "starred" : ""}" data-star="${escapeHtml(ev.symbol)}" title="${isStarred ? "Remove from watchlist" : "Add to watchlist"}">
+                  <button class="star-btn ${isStarred ? "starred" : ""}" data-star="${escapeHtml(item.symbol)}" title="${isStarred ? "Remove from watchlist" : "Add to watchlist"}">
                     ${isStarred ? "★" : "☆"}
                   </button>
                 </td>
                 <td>
-                  <div style="font-weight:700;">${escapeHtml(ev.symbol)}</div>
-                  <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(ev.company)}</div>
+                  <div style="font-weight:700;">${escapeHtml(item.symbol)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(item.company)}</div>
                 </td>
-                <td>${renderTypeBadge(ev, true)}</td>
-                <td><span class="badge ${platformBadgeClass(ev.platform)}">${escapeHtml(ev.platform || "Schedule")}</span></td>
-                <td style="font-variant-numeric:tabular-nums;white-space:nowrap;">
-                  <div style="font-weight:600;">${escapeHtml(formatDisplayDate(ev.eventDate))}</div>
-                  <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(ev.eventTime || "Time TBA")}${cd.label ? ` • <span class="countdown ${cd.urgent ? "urgent" : ""}">${escapeHtml(cd.label)}</span>` : ""}</div>
-                </td>
+                <td><div class="badges">${renderBadges(item, true)}</div></td>
+                <td style="font-variant-numeric:tabular-nums;white-space:nowrap;">${scheduleCell}</td>
                 <td style="white-space:nowrap;">
-                  <div style="display:inline-flex;gap:6px;">
+                  <div style="display:inline-flex;gap:6px;flex-wrap:wrap;">
                     ${reg ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(reg)}" target="_blank" rel="noopener noreferrer">Register</a>` : ""}
-                    ${pdf ? `<a class="btn btn-sm" href="${escapeHtml(pdf)}" target="_blank" rel="noopener noreferrer">PDF</a>` : ""}
-                    ${ev.eventDate ? `<button class="btn btn-sm" type="button" data-ics="${escapeHtml(ev.id)}" title="Download .ics invite">.ics</button>` : ""}
+                    ${renderPdfButtons(item, true)}
+                    ${canAddCal ? `<a class="btn btn-sm" href="${escapeHtml(googleCalendarUrl(item.callEv, item.resultEv))}" target="_blank" rel="noopener noreferrer" title="Add Earnings Call to Google Calendar">GCal</a>` : ""}
+                    ${canAddCal ? `<button class="btn btn-sm" type="button" data-ics-sym="${escapeHtml(item.symbol)}" title="Download Earnings Call .ics invite">.ics</button>` : ""}
                   </div>
                 </td>
               </tr>`;
@@ -1155,9 +1571,8 @@
                   <tr>
                     <th style="width:48px;"></th>
                     <th>Company</th>
-                    <th>Type</th>
-                    <th>Platform</th>
-                    <th>Date &amp; Time (IST)</th>
+                    <th>Events</th>
+                    <th>Schedule (IST)</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
@@ -1167,49 +1582,42 @@
           return;
         }
 
-        const cards = filtered.map((ev) => {
-          const cd = countdownInfo(ev.eventDate);
-          const isStarred = wlSet.has(ev.symbol);
-          const reg = safeUrl(ev.registrationUrl);
-          const pdf = safeUrl(ev.pdfUrl);
+        const cards = filtered.map((item) => {
+          const isStarred = wlSet.has(item.symbol);
+          const reg = safeUrl(item.registrationUrl);
+          const canAddCal = Boolean(item.callEv && item.callDate);
+
           return `
-            <article class="event-card">
+            <article class="event-card ${item.differentDates ? "split-dates" : ""}">
               <div class="card-top">
-                <div class="badges">
-                  ${renderTypeBadge(ev, false)}
-                  <span class="badge ${platformBadgeClass(ev.platform)}">${escapeHtml(ev.platform || "Schedule")}</span>
-                </div>
-                ${cd.label ? `<span class="countdown ${cd.urgent ? "urgent" : ""}">${escapeHtml(cd.label)}</span>` : ""}
+                <div class="badges">${renderBadges(item, false)}</div>
               </div>
 
               <div class="card-head">
                 <div>
-                  <div class="symbol">${escapeHtml(ev.symbol)}</div>
-                  <div class="company-name">${escapeHtml(ev.company)}</div>
+                  <div class="symbol">${escapeHtml(item.symbol)}</div>
+                  <div class="company-name">${escapeHtml(item.company)}</div>
                 </div>
-                <button class="star-btn ${isStarred ? "starred" : ""}" data-star="${escapeHtml(ev.symbol)}" title="${isStarred ? "Remove from watchlist" : "Add to watchlist"}" aria-label="Toggle watchlist">
+                <button class="star-btn ${isStarred ? "starred" : ""}" data-star="${escapeHtml(item.symbol)}" title="${isStarred ? "Remove from watchlist" : "Add to watchlist"}" aria-label="Toggle watchlist">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="${isStarred ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                 </button>
               </div>
 
-              <div class="datetime">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                <span>${escapeHtml(formatDisplayDate(ev.eventDate))}${ev.eventTime ? ` &bull; ${escapeHtml(ev.eventTime)}` : ""}</span>
-              </div>
+              ${renderScheduleBlock(item)}
 
-              ${ev.summary ? `<div class="summary">${escapeHtml(ev.summary)}</div>` : ""}
-              ${ev.notes ? `<div class="note-box">${escapeHtml(ev.notes)}</div>` : ""}
+              ${item.summary ? `<div class="summary">${escapeHtml(item.summary)}</div>` : ""}
+              ${item.notes ? `<div class="note-box">${escapeHtml(item.notes)}</div>` : ""}
 
               <div class="card-actions">
                 ${reg ? `<a class="btn btn-primary" href="${escapeHtml(reg)}" target="_blank" rel="noopener noreferrer">Register / Join ↗</a>` : ""}
-                ${pdf ? `<a class="btn" href="${escapeHtml(pdf)}" target="_blank" rel="noopener noreferrer">PDF</a>` : ""}
-                ${ev.eventDate ? `<a class="btn" href="${escapeHtml(googleCalendarUrl(ev))}" target="_blank" rel="noopener noreferrer" title="Add to Google Calendar">GCal</a>` : ""}
-                ${ev.eventDate ? `<button class="btn" type="button" data-ics="${escapeHtml(ev.id)}" title="Download .ics calendar file">.ics</button>` : ""}
+                ${renderPdfButtons(item, false)}
+                ${canAddCal ? `<a class="btn" href="${escapeHtml(googleCalendarUrl(item.callEv, item.resultEv))}" target="_blank" rel="noopener noreferrer" title="Add Earnings Call to Google Calendar">GCal</a>` : ""}
+                ${canAddCal ? `<button class="btn" type="button" data-ics-sym="${escapeHtml(item.symbol)}" title="Download Earnings Call .ics calendar file">.ics</button>` : ""}
               </div>
 
               <div class="filed-meta">
-                <span>Filed ${escapeHtml(ev.filedDate || "—")}${ev.filedTimeIst ? ` ${escapeHtml(ev.filedTimeIst)} IST` : ""}</span>
-                ${ev.isin ? `<span>${escapeHtml(ev.isin)}</span>` : ""}
+                <span>Filed ${escapeHtml(item.latestFiledDate || "—")}${item.latestFiledTime ? ` ${escapeHtml(item.latestFiledTime)} IST` : ""}</span>
+                ${item.isin ? `<span>${escapeHtml(item.isin)}</span>` : ""}
               </div>
             </article>`;
         }).join("");
@@ -1218,59 +1626,120 @@
       }
 
       function renderDrawer() {
-        const rawQ = el("wlSearchInput").value.trim().toUpperCase();
-        const q = resolveAlias(rawQ);
+        const rawInput = el("wlSearchInput").value.trim();
+        const rawUpper = rawInput.toUpperCase();
+        const q = resolveAlias(rawUpper);
         const wlSet = new Set(state.watchlist);
         const compMap = new Map(state.companies.map((c) => [c.symbol, c.name]));
         const counts = new Map();
         state.events.forEach((e) => counts.set(e.symbol, (counts.get(e.symbol) || 0) + 1));
 
+        el("wlClearSearchBtn").hidden = rawInput.length === 0;
         el("wlDrawerCount").textContent = state.watchlist.length;
 
-        const currentHtml = state.watchlist.length === 0
-          ? `<div style="color:var(--text-muted);font-size:13px;">No stocks added yet.</div>`
-          : state.watchlist.map((sym) => `
-              <div class="sym-item">
+        // 1. Live Search Results — ALWAYS right at the top when typing!
+        const searchSection = el("wlSearchSection");
+        const suggestionsSection = el("wlSuggestionsSection");
+
+        if (rawInput.length > 0) {
+          searchSection.hidden = false;
+          suggestionsSection.hidden = true;
+
+          const scored = [];
+          for (const c of state.companies) {
+            const symUp = c.symbol.toUpperCase();
+            const nameUp = c.name.toUpperCase();
+            let rank = 99;
+            if (symUp === q || symUp === rawUpper) rank = 0;
+            else if (symUp.startsWith(q) || symUp.startsWith(rawUpper)) rank = 1;
+            else if (nameUp.startsWith(rawUpper)) rank = 2;
+            else if (symUp.includes(q) || symUp.includes(rawUpper)) rank = 3;
+            else if (nameUp.includes(rawUpper)) rank = 4;
+            if (rank < 99) scored.push({ c, rank });
+          }
+          scored.sort((a, b) => (a.rank - b.rank) || a.c.symbol.localeCompare(b.c.symbol));
+          const topMatches = scored.slice(0, 15).map((s) => s.c);
+
+          el("wlSearchResultsLabel").textContent = `Search Results (${topMatches.length}${scored.length > 15 ? "+" : ""})`;
+
+          const exactMatchExists = topMatches.some((m) => m.symbol === q);
+          const canCustom = /^[A-Z0-9&-]{2,20}$/.test(q) && !wlSet.has(q) && !exactMatchExists;
+          const customWrap = el("wlAddCustomWrap");
+          if (canCustom) {
+            customWrap.hidden = false;
+            customWrap.innerHTML = `
+              <div class="sym-item" style="background:var(--primary-soft);border-color:color-mix(in srgb, var(--primary) 45%, transparent);">
                 <div>
-                  <div style="font-weight:700;font-size:13.5px;">${escapeHtml(sym)}</div>
-                  <div class="sym-item-name">${escapeHtml(compMap.get(sym) || "NSE Equity")} • ${counts.get(sym) || 0} filing(s)</div>
+                  <div style="font-weight:700;font-size:13.5px;">Add custom symbol: ${escapeHtml(q)}</div>
+                  <div class="sym-item-name">Tracks any NSE equity ticker</div>
                 </div>
-                <button class="btn btn-sm" type="button" data-wl-remove="${escapeHtml(sym)}">Remove</button>
-              </div>`).join("");
-        el("wlCurrentList").innerHTML = currentHtml;
+                <button class="btn btn-sm btn-primary" type="button" data-wl-add="${escapeHtml(q)}">+ Add</button>
+              </div>`;
+          } else {
+            customWrap.hidden = true;
+            customWrap.innerHTML = "";
+          }
 
-        const matches = state.companies.filter((c) =>
-          !wlSet.has(c.symbol) && (!q || c.symbol.includes(q) || c.name.toUpperCase().includes(q))
-        ).slice(0, 12);
-
-        const canCustom = /^[A-Z0-9&-]{2,20}$/.test(q) && !wlSet.has(q) && !matches.some((m) => m.symbol === q);
-        const customWrap = el("wlAddCustomWrap");
-        if (canCustom) {
-          customWrap.hidden = false;
-          customWrap.innerHTML = `
-            <div class="sym-item" style="background:var(--primary-soft);border-color:color-mix(in srgb, var(--primary) 45%, transparent);">
-              <div>
-                <div style="font-weight:700;font-size:13.5px;">Add custom symbol: ${escapeHtml(q)}</div>
-                <div class="sym-item-name">Tracks any NSE equity ticker</div>
-              </div>
-              <button class="btn btn-sm btn-primary" type="button" data-wl-add="${escapeHtml(q)}">+ Add</button>
-            </div>`;
+          el("wlSearchResultsList").innerHTML = topMatches.length === 0
+            ? `<div style="color:var(--text-muted);font-size:13px;padding:6px 2px;">No listed companies match "${escapeHtml(rawInput)}".</div>`
+            : topMatches.map((c) => {
+                const inWl = wlSet.has(c.symbol);
+                const fc = counts.get(c.symbol) || 0;
+                return `
+                  <div class="sym-item ${inWl ? "in-wl" : ""}">
+                    <div>
+                      <div style="font-weight:700;font-size:13.5px;">${escapeHtml(c.symbol)}${fc ? ` <span class="wl-chip-count">${fc} filing${fc > 1 ? "s" : ""}</span>` : ""}</div>
+                      <div class="sym-item-name">${escapeHtml(c.name)}</div>
+                    </div>
+                    ${inWl
+                      ? `<button class="btn btn-sm" type="button" data-wl-remove="${escapeHtml(c.symbol)}">✓ Added</button>`
+                      : `<button class="btn btn-sm btn-primary" type="button" data-wl-add="${escapeHtml(c.symbol)}">+ Add</button>`}
+                  </div>`;
+              }).join("");
         } else {
-          customWrap.hidden = true;
-          customWrap.innerHTML = "";
+          searchSection.hidden = true;
+          suggestionsSection.hidden = false;
+          el("wlAddCustomWrap").hidden = true;
+
+          const activeSyms = Array.from(counts.keys()).filter((s) => !wlSet.has(s)).sort();
+          const activeItems = activeSyms.map((s) => ({ symbol: s, name: compMap.get(s) || s }));
+          const fillItems = state.companies
+            .filter((c) => !wlSet.has(c.symbol) && !counts.has(c.symbol))
+            .slice(0, Math.max(0, 10 - activeItems.length));
+          const suggestions = [...activeItems, ...fillItems].slice(0, 10);
+
+          el("wlSuggestionsLabel").textContent = activeItems.length > 0
+            ? "Quick Add — Companies with Active Filings"
+            : "Quick Add Suggestions";
+
+          el("wlSuggestionsList").innerHTML = suggestions.length === 0
+            ? `<div style="color:var(--text-muted);font-size:13px;">Start typing above to search 2,600+ NSE stocks.</div>`
+            : suggestions.map((c) => {
+                const fc = counts.get(c.symbol) || 0;
+                return `
+                  <div class="sym-item">
+                    <div>
+                      <div style="font-weight:700;font-size:13.5px;">${escapeHtml(c.symbol)}${fc ? ` <span class="wl-chip-count">${fc}</span>` : ""}</div>
+                      <div class="sym-item-name">${escapeHtml(c.name)}</div>
+                    </div>
+                    <button class="btn btn-sm" type="button" data-wl-add="${escapeHtml(c.symbol)}">+ Add</button>
+                  </div>`;
+              }).join("");
         }
 
-        el("wlSuggestionsLabel").textContent = q ? "Matches" : "Suggestions";
-        el("wlSuggestionsList").innerHTML = matches.length === 0
-          ? `<div style="color:var(--text-muted);font-size:13px;">No matching companies.</div>`
-          : matches.map((c) => `
-              <div class="sym-item">
-                <div>
-                  <div style="font-weight:700;font-size:13.5px;">${escapeHtml(c.symbol)}</div>
-                  <div class="sym-item-name">${escapeHtml(c.name)}</div>
-                </div>
-                <button class="btn btn-sm" type="button" data-wl-add="${escapeHtml(c.symbol)}">+ Add</button>
-              </div>`).join("");
+        // 2. Compact Watchlist Chips (clean & never blocks search results)
+        el("wlCurrentList").innerHTML = state.watchlist.length === 0
+          ? `<div style="color:var(--text-muted);font-size:13px;">No stocks added yet. Search above to add companies.</div>`
+          : state.watchlist.map((sym) => {
+              const fc = counts.get(sym) || 0;
+              const name = compMap.get(sym) || "NSE Equity";
+              return `
+                <span class="wl-chip" title="${escapeHtml(name)}">
+                  <span>${escapeHtml(sym)}</span>
+                  ${fc ? `<span class="wl-chip-count">${fc}</span>` : ""}
+                  <button class="wl-chip-remove" type="button" data-wl-remove="${escapeHtml(sym)}" aria-label="Remove ${escapeHtml(sym)}">&times;</button>
+                </span>`;
+            }).join("");
       }
 
       function toggleWatchlistSymbol(sym) {
@@ -1305,30 +1774,44 @@
       }
 
       function exportCsv() {
-        const rows = getFilteredEvents();
-        const headers = ["Symbol", "Company", "Type", "Platform", "EventDate", "EventTime", "RegistrationURL", "PDFURL", "Summary", "Notes", "FiledDate"];
+        const rows = getFilteredCards();
+        const headers = [
+          "Symbol", "Company", "ResultsDate", "CallDate", "CallTime",
+          "DifferentDates", "Platform", "RegistrationURL", "CallPDF", "ResultsPDF", "Summary", "Notes", "FiledDate"
+        ];
         const escCsv = (v) => {
           let s = String(v ?? "");
           if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
           return `"${s.replace(/"/g, '""')}"`;
         };
         const lines = [headers.join(",")];
-        rows.forEach((ev) => {
+        rows.forEach((item) => {
           lines.push([
-            ev.symbol, ev.company, ev.type, ev.platform, ev.eventDate, ev.eventTime,
-            ev.registrationUrl, ev.pdfUrl, ev.summary, ev.notes, ev.filedDate
+            item.symbol,
+            item.company,
+            item.resultDate,
+            item.callDate,
+            item.callTime,
+            item.differentDates ? "Yes" : "No",
+            item.platform,
+            item.registrationUrl,
+            (item.callEv && item.callEv.pdfUrl) || "",
+            (item.resultEv && item.resultEv.pdfUrl) || "",
+            item.summary,
+            item.notes,
+            item.latestFiledDate
           ].map(escCsv).join(","));
         });
         const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `earnings-dashboard-${getTodayIstIso()}.csv`;
+        a.download = `earnings-tracker-${getTodayIstIso()}.csv`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast(`Exported ${rows.length} row(s) to CSV`);
+        showToast(`Exported ${rows.length} company row(s) to CSV`);
       }
 
       function exportWatchlistJson() {
@@ -1340,7 +1823,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `earningspulse-watchlist-${getTodayIstIso()}.json`;
+        a.download = `earnings-tracker-watchlist-${getTodayIstIso()}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1406,7 +1889,10 @@
         el("drawerOverlay").classList.toggle("open", open);
         el("watchlistDrawer").classList.toggle("open", open);
         el("watchlistDrawer").setAttribute("aria-hidden", String(!open));
-        if (open) renderDrawer();
+        if (open) {
+          renderDrawer();
+          setTimeout(() => el("wlSearchInput").focus(), 120);
+        }
       }
 
       document.querySelectorAll(".tab").forEach((btn) => {
@@ -1450,7 +1936,28 @@
       el("openWatchlistBtn").addEventListener("click", () => setDrawerOpen(true));
       el("closeDrawerBtn").addEventListener("click", () => setDrawerOpen(false));
       el("drawerOverlay").addEventListener("click", () => setDrawerOpen(false));
-      el("wlSearchInput").addEventListener("input", renderDrawer);
+
+      el("wlSearchInput").addEventListener("input", () => {
+        renderDrawer();
+        el("wlDrawerBody").scrollTop = 0;
+      });
+
+      el("wlSearchInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const firstAdd = el("wlSearchSection").querySelector("[data-wl-add]");
+          if (firstAdd) {
+            e.preventDefault();
+            firstAdd.click();
+          }
+        }
+      });
+
+      el("wlClearSearchBtn").addEventListener("click", () => {
+        el("wlSearchInput").value = "";
+        renderDrawer();
+        el("wlSearchInput").focus();
+      });
+
       el("exportWlBtn").addEventListener("click", exportWatchlistJson);
       el("importWlBtn").addEventListener("click", () => el("importWlFile").click());
 
@@ -1507,10 +2014,12 @@
         const star = e.target.closest("[data-star]");
         if (star) return toggleWatchlistSymbol(star.dataset.star);
 
-        const ics = e.target.closest("[data-ics]");
-        if (ics) {
-          const ev = state.events.find((item) => item.id === ics.dataset.ics);
-          if (ev) downloadIcs(ev);
+        const icsBtn = e.target.closest("[data-ics-sym]");
+        if (icsBtn) {
+          const card = buildCompanyCards(state.quarterlyOnly).find((c) => c.symbol === icsBtn.dataset.icsSym);
+          if (card && card.callEv && card.callDate) {
+            downloadIcs(card.callEv, card.resultEv);
+          }
           return;
         }
 
@@ -1546,6 +2055,7 @@
             showToast(`Added ${sym}`);
             renderEvents();
             renderDrawer();
+            el("wlSearchInput").focus();
           }
           return;
         }
