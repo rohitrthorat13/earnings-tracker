@@ -24,6 +24,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -71,7 +72,7 @@ CALL_KEYWORDS = (
     "diamondpass",
 )
 
-# NOTE: Deliberately excludes generic "held on" (which matches "to be held on ...").
+# Deliberately excludes generic "held on" (which matches "to be held on ...").
 SKIP_CALL_KEYWORDS = (
     "transcript",
     "recording",
@@ -530,7 +531,6 @@ def extract_event_date(text: str, filing_date_str: str, summary: str = "") -> st
             if QUARTER_END_CTX_RE.search(before):
                 continue
 
-            # Rank dates preceded by explicit scheduling verbs highest.
             if EVENT_CTX_RE.search(before):
                 priority = 0 if d > filing_date else 1
             else:
@@ -615,4 +615,305 @@ def save_json_atomic(path: Path, payload: Any) -> None:
     os.replace(tmp_path, path)
 
 
-def should_refresh_master(companies_data: dict[str, Any], now_ist: d
+def should_refresh_master(companies_data: dict[str, Any], now_ist: dt.datetime) -> bool:
+    count = len(companies_data.get("companies", []))
+    if count < 500:
+        return True
+    last_raw = companies_data.get("masterUpdatedAt") or ""
+    if not last_raw:
+        return True
+    try:
+        last_dt = dt.datetime.fromisoformat(last_raw)
+        if last_dt.tzinfo is None:
+            last_dt = last_dt.replace(tzinfo=IST)
+        return (now_ist - last_dt).total_seconds() / 3600.0 >= MASTER_REFRESH_HOURS
+    except Exception:
+        return True
+
+
+def fetch_nse_equity_master() -> dict[str, dict[str, str]]:
+    resp = requests.get(NSE_EQUITY_CSV_URL, headers=BROWSER_HEADERS, timeout=30)
+    resp.raise_for_status()
+    reader = csv.DictReader(io.StringIO(resp.text))
+    master: dict[str, dict[str, str]] = {}
+    for row in reader:
+        norm = {(k or "").strip().upper(): (v or "").strip() for k, v in row.items()}
+        symbol = normalize_symbol(norm.get("SYMBOL", ""))
+        name = norm.get("NAME OF COMPANY", "") or symbol
+        if symbol:
+            master[symbol] = {"symbol": symbol, "name": name}
+    return master
+
+
+def time_sort_minutes(t: str) -> int:
+    m = TIME_RE.search(t or "")
+    if not m:
+        return 9999
+    parts = m.group(1).replace(".", ":").split(":")
+    h = int(parts[0]) % 12
+    mins = int(parts[1])
+    if m.group(2).replace(".", "").upper() == "PM":
+        h += 12
+    return h * 60 + mins
+
+
+def collect_announcements(client: PipeworxClient, today: dt.date) -> list[dict[str, Any]]:
+    """
+    Normal hourly mode (LOOKBACK_DAYS <= 1):
+      - Makes 1 single call for [yesterday, today] (stays well under 50/day free cap).
+      - If >= 280 rows return (peak earnings season), auto-splits into separate daily calls.
+    Backfill mode (LOOKBACK_DAYS > 1):
+      - Fetches day-by-day with a short pause so one failed day never aborts the whole run.
+    Optional watchlist backfill (BACKFILL_WATCHLIST=1):
+      - Queries last WATCHLIST_BACKFILL_DAYS per symbol in data/watchlist.json.
+    """
+    collected: list[dict[str, Any]] = []
+    seen_ann_ids: set[str] = set()
+
+    def add_batch(items: list[dict[str, Any]]) -> None:
+        for item in items:
+            key = str(
+                item.get("announcement_id")
+                or f"{item.get('symbol')}_{item.get('date')}_{item.get('document_url')}"
+            )
+            if key not in seen_ann_ids:
+                seen_ann_ids.add(key)
+                collected.append(item)
+
+    if LOOKBACK_DAYS <= 1:
+        d_from = (today - dt.timedelta(days=LOOKBACK_DAYS)).isoformat()
+        d_to = today.isoformat()
+        print(f"Fetching Pipeworx announcements {d_from} -> {d_to} (limit={PIPEWORX_LIMIT}) ...")
+        batch = client.fetch_announcements(d_from, d_to, limit=PIPEWORX_LIMIT)
+        add_batch(batch)
+        if len(batch) >= 280 and LOOKBACK_DAYS == 1:
+            print("  High volume detected (>=280 rows); splitting into separate daily queries ...")
+            time.sleep(1.5)
+            for day_iso in (d_from, d_to):
+                try:
+                    add_batch(client.fetch_announcements(day_iso, day_iso, limit=PIPEWORX_LIMIT))
+                except Exception as exc:
+                    print(f"  [warn] Split fetch failed for {day_iso}: {exc}", file=sys.stderr)
+                time.sleep(1.5)
+    else:
+        print(f"Backfill mode: fetching {LOOKBACK_DAYS + 1} day(s) day-by-day ...")
+        for offset in range(LOOKBACK_DAYS, -1, -1):
+            day_iso = (today - dt.timedelta(days=offset)).isoformat()
+            try:
+                batch = client.fetch_announcements(day_iso, day_iso, limit=PIPEWORX_LIMIT)
+                print(f"  {day_iso}: {len(batch)} announcement(s)")
+                add_batch(batch)
+            except Exception as exc:
+                print(f"  [warn] Skipped {day_iso} due to error: {exc}", file=sys.stderr)
+            time.sleep(1.5)
+
+    if BACKFILL_WATCHLIST:
+        wl_data = load_json(WATCHLIST_FILE, {"symbols": []})
+        symbols = [normalize_symbol(s) for s in wl_data.get("symbols", []) if s]
+        wl_from = (today - dt.timedelta(days=WATCHLIST_BACKFILL_DAYS)).isoformat()
+        wl_to = today.isoformat()
+        print(f"Watchlist backfill ({wl_from} -> {wl_to}) for {len(symbols)} symbol(s) ...")
+        for sym in symbols:
+            try:
+                batch = client.fetch_announcements(wl_from, wl_to, limit=50, symbol=sym)
+                print(f"  {sym}: {len(batch)} announcement(s)")
+                add_batch(batch)
+            except Exception as exc:
+                print(f"  [warn] Watchlist backfill failed for {sym}: {exc}", file=sys.stderr)
+            time.sleep(1.5)
+
+    return collected
+
+
+def main() -> int:
+    now_ist = dt.datetime.now(IST)
+    today = now_ist.date()
+    today_iso = today.isoformat()
+
+    print(f"[{now_ist.isoformat()}] Starting EarningsPulse sync ...")
+    client = PipeworxClient(PIPEWORX_URL, PIPEWORX_API_KEY)
+
+    try:
+        announcements = collect_announcements(client, today)
+    except Exception as exc:
+        print(f"[error] Pipeworx fetch failed: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"Fetched {len(announcements)} unique raw announcement(s).")
+
+    existing_data = load_json(EARNINGS_FILE, {"events": []})
+    events_by_id: dict[str, dict[str, Any]] = {}
+    existing_pdf_keys: set[tuple[str, str, str]] = set()
+    existing_result_dates: set[tuple[str, str]] = set()
+
+    for ev in existing_data.get("events", []):
+        if not ev.get("id") or is_false_positive_existing(ev):
+            continue
+        ev["symbol"] = normalize_symbol(ev.get("symbol", ""))
+        if "isQuarterlyCall" not in ev:
+            ev["isQuarterlyCall"] = (
+                is_quarterly_earnings_call(ev.get("summary", ""), ev.get("notes", ""), ev.get("registrationUrl"))
+                if ev.get("type") == "EARNINGS_CALL"
+                else False
+            )
+        events_by_id[ev["id"]] = ev
+        if ev.get("pdfUrl"):
+            existing_pdf_keys.add((ev["symbol"], ev["type"], ev["pdfUrl"]))
+        if ev.get("type") == "RESULT_DATE" and ev.get("eventDate") and ev.get("pdfUrl"):
+            existing_result_dates.add((ev["symbol"], ev["eventDate"]))
+
+    companies_data = load_json(COMPANIES_FILE, {"companies": []})
+    companies_by_sym: dict[str, dict[str, str]] = {
+        normalize_symbol(c["symbol"]): {"symbol": normalize_symbol(c["symbol"]), "name": c["name"]}
+        for c in companies_data.get("companies", [])
+        if c.get("symbol")
+    }
+    master_updated_at = companies_data.get("masterUpdatedAt") or ""
+
+    if should_refresh_master(companies_data, now_ist):
+        print(f"Refreshing full NSE equity directory from {NSE_EQUITY_CSV_URL} ...")
+        try:
+            master = fetch_nse_equity_master()
+            if master:
+                companies_by_sym.update(master)
+                master_updated_at = now_ist.isoformat(timespec="seconds")
+                print(f"  Loaded {len(master)} listed equities from NSE master CSV.")
+        except Exception as exc:
+            print(f"  [warn] NSE master CSV refresh failed (keeping existing list): {exc}", file=sys.stderr)
+
+    new_count = 0
+    pdf_cache: dict[str, tuple[str, list[str], bool]] = {}
+
+    for ann in announcements:
+        symbol = normalize_symbol(ann.get("symbol") or "")
+        company = (ann.get("company") or symbol).strip()
+        if symbol:
+            companies_by_sym[symbol] = {"symbol": symbol, "name": company}
+
+        event_types = classify_announcement(ann)
+        if not event_types:
+            continue
+
+        base_ann_id = str(ann.get("announcement_id") or f"{symbol}_{ann.get('date')}")
+        pdf_url = (ann.get("document_url") or "").strip()
+        summary = (ann.get("summary") or "").strip()
+        filing_date = ann.get("date") or today_iso
+
+        for event_type in event_types:
+            ev_id = f"{base_ann_id}_{event_type}"
+            if (
+                ev_id in events_by_id
+                or (base_ann_id in events_by_id and events_by_id[base_ann_id].get("type") == event_type)
+                or (pdf_url and (symbol, event_type, pdf_url) in existing_pdf_keys)
+            ):
+                continue
+
+            if pdf_url not in pdf_cache:
+                print(f"  + [{event_type}] {symbol}: parsing {pdf_url}")
+                pdf_cache[pdf_url] = download_and_parse_pdf(pdf_url)
+            text, uris, is_scanned = pdf_cache[pdf_url]
+
+            reg_url = pick_registration_url(uris) if event_type == "EARNINGS_CALL" else None
+            event_date = extract_event_date(text, filing_date, summary=summary)
+            event_time = extract_event_time(text, summary=summary)
+            platform = detect_platform(reg_url, f"{summary} {text[:2000]}") if event_type == "EARNINGS_CALL" else "Board Meeting"
+            quarterly_flag = (
+                is_quarterly_earnings_call(summary, text, reg_url)
+                if event_type == "EARNINGS_CALL"
+                else False
+            )
+
+            note_parts: list[str] = []
+            if event_type == "EARNINGS_CALL":
+                if "revised" in summary.lower() or "revised registration" in text.lower():
+                    note_parts.append("Revised registration link filing.")
+                if reg_url is None and ("diamond" in text.lower() or is_scanned):
+                    note_parts.append("Link may be inside scanned PDF — tap PDF to inspect.")
+
+            if event_type == "RESULT_DATE" and event_date:
+                evcal_placeholder_id = f"evcal_{symbol}_{event_date}_RESULT_DATE"
+                events_by_id.pop(evcal_placeholder_id, None)
+                existing_result_dates.add((symbol, event_date))
+
+            events_by_id[ev_id] = {
+                "id": ev_id,
+                "symbol": symbol,
+                "company": company,
+                "isin": ann.get("isin") or "",
+                "type": event_type,
+                "isQuarterlyCall": quarterly_flag,
+                "eventDate": event_date or "",
+                "eventTime": event_time or "",
+                "platform": platform,
+                "registrationUrl": reg_url or "",
+                "pdfUrl": pdf_url,
+                "summary": summary,
+                "notes": " ".join(note_parts),
+                "filedDate": filing_date,
+                "filedTimeIst": ann.get("time_ist") or "",
+            }
+            if pdf_url:
+                existing_pdf_keys.add((symbol, event_type, pdf_url))
+            new_count += 1
+
+    # Merge upcoming 60-day NSE Event Calendar result dates (fills early intimations like TCS/HCLTECH).
+    evcal_added = 0
+    if ENABLE_NSE_EVENT_CALENDAR:
+        for ev in fetch_nse_event_calendar(today, companies_by_sym, days_ahead=60):
+            if (ev["symbol"], ev["eventDate"]) in existing_result_dates:
+                continue
+            if ev["id"] not in events_by_id:
+                events_by_id[ev["id"]] = ev
+                evcal_added += 1
+        if evcal_added:
+            print(f"Merged {evcal_added} upcoming result date(s) from NSE Event Calendar.")
+
+    # Prune old past events while protecting upcoming events from truncation.
+    cutoff = (today - dt.timedelta(days=RETAIN_PAST_DAYS)).isoformat()
+    kept_events: list[dict[str, Any]] = []
+    for ev in events_by_id.values():
+        ref_date = ev.get("eventDate") or ev.get("filedDate") or ""
+        if not ref_date or ref_date >= cutoff:
+            kept_events.append(ev)
+
+    # Sort priority: (0) Upcoming dated events soonest first, (1) Undated newest first, (2) Past recent events.
+    def sort_key(ev: dict[str, Any]) -> tuple[int, str, int]:
+        ed = ev.get("eventDate") or ""
+        if ed and ed >= today_iso:
+            return (0, ed, time_sort_minutes(ev.get("eventTime") or ""))
+        if not ed:
+            return (1, ev.get("filedDate") or "", 0)
+        return (2, ed, time_sort_minutes(ev.get("eventTime") or ""))
+
+    kept_events.sort(key=sort_key)
+    kept_events = kept_events[:MAX_EVENTS]
+
+    earnings_payload = {
+        "updatedAt": now_ist.isoformat(timespec="seconds"),
+        "source": "NSE India (Pipeworx MCP + Event Calendar)",
+        "refreshIntervalMinutes": 60,
+        "eventCount": len(kept_events),
+        "events": kept_events,
+    }
+    save_json_atomic(EARNINGS_FILE, earnings_payload)
+
+    sorted_companies = sorted(companies_by_sym.values(), key=lambda c: c["symbol"])
+    save_json_atomic(
+        COMPANIES_FILE,
+        {
+            "updatedAt": now_ist.isoformat(timespec="seconds"),
+            "masterUpdatedAt": master_updated_at,
+            "companyCount": len(sorted_companies),
+            "companies": sorted_companies,
+        },
+    )
+
+    print(
+        f"Done. Added {new_count} filing(s) + {evcal_added} calendar date(s); "
+        f"total stored={len(kept_events)}, companies={len(sorted_companies)}."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
