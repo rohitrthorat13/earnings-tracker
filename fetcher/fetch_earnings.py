@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """
-Hourly NSE corporate announcement fetcher & PDF parser using Pipeworx MCP.
+Hourly NSE corporate announcement fetcher, event-calendar merger & PDF parser.
 
-Runs cleanly on GitHub Actions (cron: 0 * * * *) with just 1 API call/hour
-(24 calls/day, safely under Pipeworx's 50/day anonymous limit; set
-PIPEWORX_API_KEY secret for higher quotas).
+Sources:
+  1. Pipeworx NSE MCP (`nse_announcements`) — 1 API call/hour on normal days
+     (auto-splits into single-day calls only if near the 300-row cap, or when
+     LOOKBACK_DAYS > 1 / BACKFILL_WATCHLIST=1 is triggered manually).
+  2. NSE Event Calendar (`api/event-calendar`) — best-effort 60-day lookahead
+     for announced financial result dates (non-fatal if blocked by Akamai).
+  3. NSE EQUITY_L.csv — full listed equity directory refreshed every 24h.
 
 Outputs:
   data/earnings.json   Rolling upcoming result dates + earnings call intimations
@@ -30,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 EARNINGS_FILE = DATA_DIR / "earnings.json"
 COMPANIES_FILE = DATA_DIR / "companies.json"
+WATCHLIST_FILE = DATA_DIR / "watchlist.json"
 
 PIPEWORX_URL = os.environ.get("PIPEWORX_MCP_URL", "https://gateway.pipeworx.io/nse-india/mcp")
 PIPEWORX_API_KEY = os.environ.get("PIPEWORX_API_KEY", "").strip()
@@ -37,14 +42,22 @@ NSE_EQUITY_CSV_URL = os.environ.get(
     "NSE_EQUITY_CSV_URL",
     "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv",
 )
+LOOKBACK_DAYS = max(0, int(os.environ.get("LOOKBACK_DAYS", "1") or "1"))
+BACKFILL_WATCHLIST = os.environ.get("BACKFILL_WATCHLIST", "0").strip().lower() in ("1", "true", "yes")
+WATCHLIST_BACKFILL_DAYS = max(7, int(os.environ.get("WATCHLIST_BACKFILL_DAYS", "30") or "30"))
+ENABLE_NSE_EVENT_CALENDAR = os.environ.get("ENABLE_NSE_EVENT_CALENDAR", "1").strip().lower() in ("1", "true", "yes")
+
 MASTER_REFRESH_HOURS = 24
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
-# Max age (days) to retain past events and look ahead for upcoming ones.
 RETAIN_PAST_DAYS = 7
-MAX_EVENTS = 600
+MAX_EVENTS = 1500
+PIPEWORX_LIMIT = 300
 
-# Keywords used to filter announcements locally (saves API calls!).
+SYMBOL_ALIASES = {
+    "HCLT": "HCLTECH",
+}
+
 CALL_KEYWORDS = (
     "analyst",
     "investor meet",
@@ -52,27 +65,75 @@ CALL_KEYWORDS = (
     "concall",
     "conference call",
     "earnings call",
-    "audio",
+    "results call",
     "registration link",
     "diamond pass",
+    "diamondpass",
 )
+
+# NOTE: Deliberately excludes generic "held on" (which matches "to be held on ...").
 SKIP_CALL_KEYWORDS = (
     "transcript",
     "recording",
     "audio link",
+    "audio recording",
+    "video recording",
     "outcome of analyst",
-    "held on",
+    "was held on",
+    "were held on",
+    "already held on",
     "summary of proceedings",
+    "presentation submitted",
 )
+
 RESULT_INTIMATION_KEYWORDS = (
     "board meeting intimation",
     "prior intimation",
     "notice of board meeting",
-    "consider and approve the unaudited financial results",
-    "consider and approve financial results",
-    "financial results for the quarter",
-    "standalone and consolidated financial results",
-    "to consider and approve",
+    "intimation of board meeting",
+    "board meeting to be held",
+    "meeting of the board of directors",
+    "consider and approve",
+)
+
+RESULT_CONTEXT_KEYWORDS = (
+    "financial result",
+    "un-audited",
+    "unaudited",
+    "audited",
+    "quarterly result",
+    "half yearly result",
+    "half-yearly result",
+    "annual result",
+)
+
+SKIP_RESULT_KEYWORDS = (
+    "outcome",
+    "newspaper",
+    "publication of",
+    "trading window",
+    "integrated filing",
+    "corrigendum to financial results",
+    "statement of deviation",
+)
+
+QUARTERLY_CALL_KEYWORDS = (
+    "earnings call",
+    "earnings conference",
+    "results call",
+    "financial result",
+    "q1", "q2", "q3", "q4",
+    "h1", "h2",
+    "fy26", "fy27", "fy28",
+    "quarter ended",
+    "quarter ending",
+    "nine months",
+    "half year",
+    "half-year",
+    "diamondpass",
+    "diamond pass",
+    "choruscall",
+    "zoom.us/webinar",
 )
 
 URL_RE = re.compile(r"https?://[^\s\)\]>\"',;]+", re.IGNORECASE)
@@ -117,22 +178,48 @@ DATE_PATTERNS = [
         r"\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b",
         re.IGNORECASE,
     ),
-    # e.g., 29 December 2026 | 4th February, 2027
+    # e.g., 29 December 2026 | 12-Jan-2027 | 4th February, 2027
     re.compile(
-        r"\b(\d{1,2})(?:st|nd|rd|th)?\s+"
+        r"\b(\d{1,2})(?:st|nd|rd|th)?[\s\-]+"
         r"(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
         r"Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
-        r"\.?,?\s+(20\d{2})\b",
+        r"\.?,?[\s\-]+(20\d{2})\b",
         re.IGNORECASE,
     ),
-    # e.g., 04/02/2027 or 04-02-2027 (DD/MM/YYYY)
-    re.compile(r"\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b"),
+    # e.g., 04/02/2027 | 04-02-2027 | 12.01.2027 (DD/MM/YYYY)
+    re.compile(r"\b(\d{1,2})[/.\-](\d{1,2})[/.\-](20\d{2})\b"),
 ]
 
-TIME_RE = re.compile(
-    r"\b(\d{1,2}[:.]\d{2})\s*(A\.?M\.?|P\.?M\.?)\s*(?:IST|to|onwards|-)?",
+QUARTER_END_CTX_RE = re.compile(
+    r"(?:quarter|half[\s\-]*year|nine\s+months?|period|financial\s+year|year)\s+"
+    r"(?:ended|ending)\s+(?:on\s+)?$",
     re.IGNORECASE,
 )
+
+EVENT_CTX_RE = re.compile(
+    r"(?:will\s+be\s+held|to\s+be\s+held|scheduled\s+(?:to\s+be\s+held\s+)?on|"
+    r"board\s+meeting\s+(?:is\s+)?(?:scheduled\s+)?on|conference\s+call\s+on|"
+    r"earnings\s+call\s+on|call\s+will\s+be\s+held)\b",
+    re.IGNORECASE,
+)
+
+TIME_RE = re.compile(
+    r"\b(\d{1,2}[:.]\d{2})\s*(A\.?M\.?|P\.?M\.?)\s*(?:IST|to|onwards|\-)?",
+    re.IGNORECASE,
+)
+
+BROWSER_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+
+def normalize_symbol(raw: str) -> str:
+    sym = (raw or "").strip().upper()
+    return SYMBOL_ALIASES.get(sym, sym)
 
 
 def parse_sse_json(text: str) -> dict[str, Any]:
@@ -151,68 +238,171 @@ def parse_sse_json(text: str) -> dict[str, Any]:
     return last_data
 
 
-def call_pipeworx_announcements(date_from: str, date_to: str, limit: int = 300) -> list[dict[str, Any]]:
-    """Fetch market-wide NSE announcements in a single MCP call."""
-    session = requests.Session()
-    headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json, text/event-stream",
-    }
-    if PIPEWORX_API_KEY:
-        headers["X-API-Key"] = PIPEWORX_API_KEY
+class PipeworxClient:
+    """Reusable MCP HTTP session to minimize handshake overhead during multi-call runs."""
 
-    init_payload = {
-        "jsonrpc": "2.0",
-        "id": 1,
-        "method": "initialize",
-        "params": {
-            "protocolVersion": "2025-03-26",
-            "capabilities": {},
-            "clientInfo": {"name": "earnings-tracker-fetcher", "version": "1.0.0"},
-        },
-    }
-    init_resp = session.post(PIPEWORX_URL, headers=headers, json=init_payload, timeout=30)
-    init_resp.raise_for_status()
-    sid = init_resp.headers.get("Mcp-Session-Id")
-    if sid:
-        headers["Mcp-Session-Id"] = sid
-    headers["MCP-Protocol-Version"] = "2025-03-26"
+    def __init__(self, url: str, api_key: str = "") -> None:
+        self.url = url
+        self.session = requests.Session()
+        self.headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+        }
+        if api_key:
+            self.headers["X-API-Key"] = api_key
+        self._req_id = 1
+        self._initialized = False
 
-    session.post(
-        PIPEWORX_URL,
-        headers=headers,
-        json={"jsonrpc": "2.0", "method": "notifications/initialized"},
-        timeout=15,
-    )
-
-    call_payload = {
-        "jsonrpc": "2.0",
-        "id": 2,
-        "method": "tools/call",
-        "params": {
-            "name": "nse_announcements",
-            "arguments": {
-                "date_from": date_from,
-                "date_to": date_to,
-                "limit": limit,
+    def initialize(self) -> None:
+        if self._initialized:
+            return
+        init_payload = {
+            "jsonrpc": "2.0",
+            "id": self._req_id,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-03-26",
+                "capabilities": {},
+                "clientInfo": {"name": "earnings-tracker-fetcher", "version": "2.0.0"},
             },
-        },
-    }
-    resp = session.post(PIPEWORX_URL, headers=headers, json=call_payload, timeout=60)
-    resp.raise_for_status()
-    parsed = parse_sse_json(resp.text)
+        }
+        self._req_id += 1
+        resp = self.session.post(self.url, headers=self.headers, json=init_payload, timeout=30)
+        resp.raise_for_status()
+        sid = resp.headers.get("Mcp-Session-Id")
+        if sid:
+            self.headers["Mcp-Session-Id"] = sid
+        self.headers["MCP-Protocol-Version"] = "2025-03-26"
 
-    if "error" in parsed:
-        raise RuntimeError(f"Pipeworx error: {parsed['error']}")
+        self.session.post(
+            self.url,
+            headers=self.headers,
+            json={"jsonrpc": "2.0", "method": "notifications/initialized"},
+            timeout=15,
+        )
+        self._initialized = True
 
-    result = parsed.get("result", {})
-    if result.get("structuredContent"):
-        return result["structuredContent"].get("announcements", [])
-    content = result.get("content", [])
-    if content and content[0].get("type") == "text":
-        inner = json.loads(content[0]["text"])
-        return inner.get("announcements", [])
-    return []
+    def fetch_announcements(
+        self,
+        date_from: str,
+        date_to: str,
+        limit: int = PIPEWORX_LIMIT,
+        symbol: str | None = None,
+    ) -> list[dict[str, Any]]:
+        self.initialize()
+        args: dict[str, Any] = {
+            "date_from": date_from,
+            "date_to": date_to,
+            "limit": limit,
+        }
+        if symbol:
+            args["symbol"] = symbol
+
+        call_payload = {
+            "jsonrpc": "2.0",
+            "id": self._req_id,
+            "method": "tools/call",
+            "params": {
+                "name": "nse_announcements",
+                "arguments": args,
+            },
+        }
+        self._req_id += 1
+        resp = self.session.post(self.url, headers=self.headers, json=call_payload, timeout=60)
+        resp.raise_for_status()
+        parsed = parse_sse_json(resp.text)
+
+        if "error" in parsed:
+            raise RuntimeError(f"Pipeworx error: {parsed['error']}")
+
+        result = parsed.get("result", {})
+        if result.get("structuredContent"):
+            return result["structuredContent"].get("announcements", [])
+        content = result.get("content", [])
+        if content and content[0].get("type") == "text":
+            inner = json.loads(content[0]["text"])
+            return inner.get("announcements", [])
+        return []
+
+
+def fetch_nse_event_calendar(
+    today: dt.date,
+    companies_by_sym: dict[str, dict[str, str]],
+    days_ahead: int = 60,
+) -> list[dict[str, Any]]:
+    """
+    Best-effort fetch of NSE's official upcoming Event Calendar (Board Meetings for Results).
+    Catches early intimations like TCS / HCLTECH even if filed weeks ago.
+    Returns [] gracefully if NSE Akamai blocks the runner IP.
+    """
+    s = requests.Session()
+    s.headers.update(BROWSER_HEADERS)
+    s.headers.update({
+        "Accept": "application/json, text/plain, */*",
+        "Referer": "https://www.nseindia.com/companies-listing/corporate-filings-event-calendar",
+    })
+    try:
+        s.get(
+            "https://www.nseindia.com/companies-listing/corporate-filings-event-calendar",
+            timeout=20,
+        )
+        resp = s.get(
+            "https://www.nseindia.com/api/event-calendar",
+            params={
+                "index": "equities",
+                "from_date": today.strftime("%d-%m-%Y"),
+                "to_date": (today + dt.timedelta(days=days_ahead)).strftime("%d-%m-%Y"),
+            },
+            timeout=25,
+        )
+        resp.raise_for_status()
+        rows = resp.json()
+        if not isinstance(rows, list):
+            return []
+    except Exception as exc:
+        print(f"  [warn] NSE event-calendar fetch skipped (non-fatal): {exc}", file=sys.stderr)
+        return []
+
+    events: list[dict[str, Any]] = []
+    for row in rows:
+        purpose = (row.get("purpose") or "").strip()
+        bm_desc = (row.get("bm_desc") or "").strip()
+        combined = f"{purpose} {bm_desc}".lower()
+        if not any(k in combined for k in RESULT_CONTEXT_KEYWORDS) and "result" not in purpose.lower():
+            continue
+
+        sym = normalize_symbol(row.get("symbol") or "")
+        raw_date = (row.get("date") or "").strip()
+        iso_date = ""
+        for fmt in ("%d-%b-%Y", "%d-%B-%Y", "%Y-%m-%d", "%d/%m/%Y"):
+            try:
+                iso_date = dt.datetime.strptime(raw_date, fmt).date().isoformat()
+                break
+            except ValueError:
+                continue
+
+        if not sym or not iso_date:
+            continue
+
+        company = (row.get("company") or companies_by_sym.get(sym, {}).get("name") or sym).strip()
+        events.append({
+            "id": f"evcal_{sym}_{iso_date}_RESULT_DATE",
+            "symbol": sym,
+            "company": company,
+            "isin": "",
+            "type": "RESULT_DATE",
+            "isQuarterlyCall": False,
+            "eventDate": iso_date,
+            "eventTime": "",
+            "platform": "Board Meeting",
+            "registrationUrl": "",
+            "pdfUrl": "",
+            "summary": bm_desc or purpose or "Board Meeting to consider Financial Results",
+            "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+            "filedDate": today.isoformat(),
+            "filedTimeIst": "",
+        })
+    return events
 
 
 def download_and_parse_pdf(url: str) -> tuple[str, list[str], bool]:
@@ -222,7 +412,7 @@ def download_and_parse_pdf(url: str) -> tuple[str, list[str], bool]:
     try:
         resp = requests.get(
             url,
-            headers={"User-Agent": "Mozilla/5.0"},
+            headers={**BROWSER_HEADERS, "Accept": "application/pdf,*/*"},
             timeout=25,
         )
         resp.raise_for_status()
@@ -233,7 +423,7 @@ def download_and_parse_pdf(url: str) -> tuple[str, list[str], bool]:
 
     text_parts: list[str] = []
     uris: list[str] = []
-    for page in reader.pages[:6]:  # Earnings intimations & invites are 1-6 pages.
+    for page in reader.pages[:6]:
         try:
             text_parts.append(page.extract_text() or "")
         except Exception:
@@ -249,8 +439,11 @@ def download_and_parse_pdf(url: str) -> tuple[str, list[str], bool]:
             pass
 
     full_text = "\n".join(text_parts)
-    # Normalize PDF line-wrapped URLs like "linkSec\nurityString=..."
-    compact_text = re.sub(r"(https?://[^\s]{20,})\s*\n\s*([A-Za-z0-9_=&?%./-]+)", r"\1\2", full_text)
+    compact_text = re.sub(
+        r"(https?://[^\s]{20,})\s*\n\s*([A-Za-z0-9_=&?%./-]+)",
+        r"\1\2",
+        full_text,
+    )
     for m in URL_RE.findall(compact_text):
         cleaned = m.rstrip(".,;:)")
         if cleaned not in uris:
@@ -278,11 +471,16 @@ def detect_platform(url: str | None, text: str) -> str:
 
 
 def pick_registration_url(uris: list[str]) -> str | None:
-    # Prefer direct registration / DiamondPass / Zoom links.
     candidates: list[tuple[int, str]] = []
     for u in uris:
         ul = u.lower()
-        if any(skip in ul for skip in ("verisign", "adobe.com", "w3.org", "purl.org", "nseindia.com", "bseindia.com", "apache.org", "wikipedia.org")):
+        if any(
+            skip in ul
+            for skip in (
+                "verisign", "adobe.com", "w3.org", "purl.org",
+                "nseindia.com", "bseindia.com", "apache.org", "wikipedia.org",
+            )
+        ):
             continue
         if "diamondpass" in ul or "services.choruscall" in ul:
             candidates.append((0, u))
@@ -296,22 +494,25 @@ def pick_registration_url(uris: list[str]) -> str | None:
     return candidates[0][1]
 
 
-def extract_event_date(text: str, filing_date_str: str) -> str | None:
-    """Find the most likely upcoming event date inside PDF text."""
+def extract_event_date(text: str, filing_date_str: str, summary: str = "") -> str | None:
+    """
+    Find the most likely upcoming event date in summary + PDF text,
+    ignoring boilerplate like 'quarter / nine months ending December 31, 2026'.
+    """
     try:
         filing_date = dt.date.fromisoformat(filing_date_str)
     except Exception:
         filing_date = dt.datetime.now(IST).date()
 
-    # Ignore boilerplate "quarter ended September 30, 2026" dates by preferring dates >= filing_date.
-    candidates: list[dt.date] = []
+    corpus = f"{summary}\n{text}"
+    scored: list[tuple[int, dt.date]] = []
+
     for idx, pat in enumerate(DATE_PATTERNS):
-        for m in pat.finditer(text):
+        for m in pat.finditer(corpus):
             try:
                 if idx == 0:
                     month = MONTH_MAP[m.group(1).lower()[:3]]
-                    day = int(m.group(2))
-                    year = int(m.group(3))
+                    day, year = int(m.group(2)), int(m.group(3))
                 elif idx == 1:
                     day = int(m.group(1))
                     month = MONTH_MAP[m.group(2).lower()[:3]]
@@ -319,46 +520,83 @@ def extract_event_date(text: str, filing_date_str: str) -> str | None:
                 else:
                     day, month, year = int(m.group(1)), int(m.group(2)), int(m.group(3))
                 d = dt.date(year, month, day)
-                if filing_date <= d <= filing_date + dt.timedelta(days=120):
-                    candidates.append(d)
             except Exception:
                 continue
-    if candidates:
-        # Pick earliest valid date >= filing_date (skipping exact filing date if a future date exists).
-        future = [d for d in candidates if d > filing_date]
-        return (min(future) if future else min(candidates)).isoformat()
+
+            if not (filing_date <= d <= filing_date + dt.timedelta(days=120)):
+                continue
+
+            before = corpus[max(0, m.start() - 90):m.start()]
+            if QUARTER_END_CTX_RE.search(before):
+                continue
+
+            # Rank dates preceded by explicit scheduling verbs highest.
+            if EVENT_CTX_RE.search(before):
+                priority = 0 if d > filing_date else 1
+            else:
+                priority = 2 if d > filing_date else 3
+
+            scored.append((priority, d))
+
+    if not scored:
+        return None
+    scored.sort(key=lambda pair: (pair[0], pair[1]))
+    return scored[0][1].isoformat()
+
+
+def extract_event_time(text: str, summary: str = "") -> str | None:
+    for blob in (summary, text):
+        m = TIME_RE.search(blob or "")
+        if m:
+            raw_time = m.group(1).replace(".", ":")
+            ampm = m.group(2).replace(".", "").upper()
+            return f"{raw_time} {ampm} IST"
     return None
 
 
-def extract_event_time(text: str) -> str | None:
-    # Look for time near "will be held" / "scheduled" / "onwards" / "IST" first.
-    m = TIME_RE.search(text)
-    if not m:
-        return None
-    raw_time = m.group(1).replace(".", ":")
-    ampm = m.group(2).replace(".", "").upper()
-    return f"{raw_time} {ampm} IST"
-
-
-def classify_announcement(ann: dict[str, Any]) -> str | None:
-    """Return 'EARNINGS_CALL', 'RESULT_DATE', or None to skip."""
+def classify_announcement(ann: dict[str, Any]) -> list[str]:
+    """Return list containing 'EARNINGS_CALL' and/or 'RESULT_DATE' (supports combined filings)."""
     cat = (ann.get("category") or "").lower()
     summary = (ann.get("summary") or "").lower()
     combined = f"{cat} {summary}"
+    types: list[str] = []
 
-    if "analyst" in cat or "investor meet" in cat or "con. call" in cat or any(k in summary for k in CALL_KEYWORDS):
-        if any(sk in summary for sk in SKIP_CALL_KEYWORDS):
-            return None
-        return "EARNINGS_CALL"
+    is_call = (
+        any(k in cat for k in ("analyst", "investor meet", "con. call"))
+        or any(k in summary for k in CALL_KEYWORDS)
+    )
+    if is_call and not any(sk in combined for sk in SKIP_CALL_KEYWORDS):
+        types.append("EARNINGS_CALL")
 
-    if ("board meeting" in cat and "outcome" not in cat) or any(k in summary for k in RESULT_INTIMATION_KEYWORDS):
-        if "outcome" in cat:
-            return None
-        if any(k in combined for k in ("financial result", "unaudited", "audited", "quarter ended", "half year", "half-year", "result")):
-            return "RESULT_DATE"
-        return "RESULT_DATE" if "board meeting intimation" in cat else None
+    is_bm_intimation = (
+        "board meeting" in cat
+        or any(k in summary for k in RESULT_INTIMATION_KEYWORDS)
+    )
+    has_result_words = any(k in combined for k in RESULT_CONTEXT_KEYWORDS)
+    if is_bm_intimation and not any(sk in combined for sk in SKIP_RESULT_KEYWORDS):
+        if has_result_words or "board meeting intimation" in cat:
+            types.append("RESULT_DATE")
 
-    return None
+    return types
+
+
+def is_quarterly_earnings_call(summary: str, text: str, reg_url: str | None) -> bool:
+    """Distinguish quarterly results calls from routine 1-on-1 broker meetings."""
+    hay = f"{summary} {text[:2500]} {reg_url or ''}".lower()
+    if any(k in hay for k in QUARTERLY_CALL_KEYWORDS):
+        return True
+    if "1-on-1" in hay or "one-on-one" in hay or "one on one" in hay:
+        return False
+    return bool(reg_url)
+
+
+def is_false_positive_existing(ev: dict[str, Any]) -> bool:
+    """Clean out previously stored newspaper ads or outcome rows from older versions."""
+    if ev.get("type") == "RESULT_DATE":
+        hay = f"{ev.get('summary', '')} {ev.get('notes', '')} {ev.get('pdfUrl', '')}".lower()
+        if any(k in hay for k in ("newspaper", "publication of", "bm_outcome", "outcome filing")):
+            return True
+    return False
 
 
 def load_json(path: Path, default: Any) -> Any:
@@ -370,178 +608,11 @@ def load_json(path: Path, default: Any) -> Any:
     return default
 
 
-def should_refresh_master(companies_data: dict[str, Any], now_ist: dt.datetime) -> bool:
-    """Refresh NSE EQUITY_L.csv if missing, small (<500 rows), or older than 24 hours."""
-    count = len(companies_data.get("companies", []))
-    if count < 500:
-        return True
-    last_raw = companies_data.get("masterUpdatedAt") or ""
-    if not last_raw:
-        return True
-    try:
-        last_dt = dt.datetime.fromisoformat(last_raw)
-        if last_dt.tzinfo is None:
-            last_dt = last_dt.replace(tzinfo=IST)
-        age_hours = (now_ist - last_dt).total_seconds() / 3600.0
-        return age_hours >= MASTER_REFRESH_HOURS
-    except Exception:
-        return True
-
-
-def fetch_nse_equity_master() -> dict[str, dict[str, str]]:
-    """Fetch full NSE listed equity directory (~2,600+ companies) from official EQUITY_L.csv."""
-    resp = requests.get(
-        NSE_EQUITY_CSV_URL,
-        headers={"User-Agent": "Mozilla/5.0"},
-        timeout=30,
-    )
-    resp.raise_for_status()
-    reader = csv.DictReader(io.StringIO(resp.text))
-    master: dict[str, dict[str, str]] = {}
-    for row in reader:
-        # Strip whitespace from CSV header names (NSE sometimes pads columns).
-        norm = {(k or "").strip().upper(): (v or "").strip() for k, v in row.items()}
-        symbol = norm.get("SYMBOL", "").upper()
-        name = norm.get("NAME OF COMPANY", "") or symbol
-        if symbol:
-            master[symbol] = {"symbol": symbol, "name": name}
-    return master
-
-
-def save_json(path: Path, payload: Any) -> None:
+def save_json_atomic(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp_path = path.with_suffix(path.suffix + ".tmp")
+    tmp_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp_path, path)
 
 
-def main() -> int:
-    now_ist = dt.datetime.now(IST)
-    today = now_ist.date()
-    date_from = (today - dt.timedelta(days=1)).isoformat()
-    date_to = today.isoformat()
-
-    print(f"[{now_ist.isoformat()}] Fetching NSE announcements {date_from} -> {date_to} ...")
-    try:
-        announcements = call_pipeworx_announcements(date_from, date_to, limit=300)
-    except Exception as exc:
-        print(f"[error] Pipeworx fetch failed: {exc}", file=sys.stderr)
-        return 1
-
-    print(f"Fetched {len(announcements)} raw announcements.")
-
-    existing_data = load_json(EARNINGS_FILE, {"events": []})
-    events_by_id: dict[str, dict[str, Any]] = {
-        ev["id"]: ev for ev in existing_data.get("events", []) if ev.get("id")
-    }
-
-    companies_data = load_json(COMPANIES_FILE, {"companies": []})
-    companies_by_sym: dict[str, dict[str, str]] = {
-        c["symbol"]: c for c in companies_data.get("companies", []) if c.get("symbol")
-    }
-    master_updated_at = companies_data.get("masterUpdatedAt") or ""
-
-    if should_refresh_master(companies_data, now_ist):
-        print(f"Refreshing full NSE equity directory from {NSE_EQUITY_CSV_URL} ...")
-        try:
-            master = fetch_nse_equity_master()
-            if master:
-                companies_by_sym.update(master)
-                master_updated_at = now_ist.isoformat(timespec="seconds")
-                print(f"  Loaded {len(master)} listed equities from NSE master CSV.")
-        except Exception as exc:
-            print(f"  [warn] NSE master CSV refresh failed (keeping existing list): {exc}", file=sys.stderr)
-
-    new_count = 0
-    for ann in announcements:
-        symbol = (ann.get("symbol") or "").strip().upper()
-        company = (ann.get("company") or symbol).strip()
-        if symbol:
-            companies_by_sym[symbol] = {"symbol": symbol, "name": company}
-
-        event_type = classify_announcement(ann)
-        if not event_type:
-            continue
-
-        ann_id = str(ann.get("announcement_id") or f"{symbol}_{ann.get('date')}_{event_type}")
-        if ann_id in events_by_id:
-            continue
-
-        pdf_url = ann.get("document_url")
-        summary = (ann.get("summary") or "").strip()
-        filing_date = ann.get("date") or today.isoformat()
-
-        print(f"  + [{event_type}] {symbol}: parsing {pdf_url}")
-        text, uris, is_scanned = download_and_parse_pdf(pdf_url or "")
-        reg_url = pick_registration_url(uris)
-        event_date = extract_event_date(text, filing_date)
-        event_time = extract_event_time(text)
-        platform = detect_platform(reg_url, f"{summary} {text[:2000]}")
-
-        # Keep concise note for scanned PDFs without extractable links.
-        notes = ""
-        if reg_url is None and ("revised" in summary.lower() or "diamond" in text.lower() or is_scanned):
-            notes = "Link may be inside scanned PDF — tap View PDF to inspect."
-        if "revised" in summary.lower() or "revised registration" in text.lower():
-            notes = "Revised registration link filing."
-
-        events_by_id[ann_id] = {
-            "id": ann_id,
-            "symbol": symbol,
-            "company": company,
-            "isin": ann.get("isin") or "",
-            "type": event_type,
-            "eventDate": event_date or "",
-            "eventTime": event_time or "",
-            "platform": platform if event_type == "EARNINGS_CALL" else "Board Meeting",
-            "registrationUrl": reg_url or "",
-            "pdfUrl": pdf_url or "",
-            "summary": summary,
-            "notes": notes,
-            "filedDate": filing_date,
-            "filedTimeIst": ann.get("time_ist") or "",
-        }
-        new_count += 1
-
-    # Prune old past events so the JSON stays fast and lightweight.
-    cutoff = (today - dt.timedelta(days=RETAIN_PAST_DAYS)).isoformat()
-    kept_events: list[dict[str, Any]] = []
-    for ev in events_by_id.values():
-        ref_date = ev.get("eventDate") or ev.get("filedDate") or ""
-        if not ref_date or ref_date >= cutoff:
-            kept_events.append(ev)
-
-    # Sort upcoming dated events first, then newest undated filings.
-    def sort_key(ev: dict[str, Any]) -> tuple[int, str, str]:
-        ed = ev.get("eventDate") or ""
-        if ed:
-            return (0, ed, ev.get("eventTime") or "99:99")
-        return (1, ev.get("filedDate") or "", "")
-
-    kept_events.sort(key=sort_key)
-    kept_events = kept_events[:MAX_EVENTS]
-
-    earnings_payload = {
-        "updatedAt": now_ist.isoformat(timespec="seconds"),
-        "source": "NSE India via Pipeworx MCP",
-        "refreshIntervalMinutes": 60,
-        "eventCount": len(kept_events),
-        "events": kept_events,
-    }
-    save_json(EARNINGS_FILE, earnings_payload)
-
-    sorted_companies = sorted(companies_by_sym.values(), key=lambda c: c["symbol"])
-    save_json(
-        COMPANIES_FILE,
-        {
-            "updatedAt": now_ist.isoformat(timespec="seconds"),
-            "masterUpdatedAt": master_updated_at,
-            "companyCount": len(sorted_companies),
-            "companies": sorted_companies,
-        },
-    )
-
-    print(f"Done. Added {new_count} new events; total stored={len(kept_events)}, companies={len(sorted_companies)}.")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+def should_refresh_master(companies_data: dict[str, Any], now_ist: d
