@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-27T21:33:12+05:30",
+  "updatedAt": "2026-12-28T02:05:57+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
-  "eventCount": 57,
+  "eventCount": 58,
   "events": [
     {
       "id": "evcal_VIVIMEDLAB_2026-12-28_RESULT_DATE",
@@ -753,6 +753,24 @@
       "summary": "To consider and approve the unaudited financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
+      "filedTimeIst": ""
+    },
+    {
+      "id": "evcal_PAKKA_2027-01-30_RESULT_DATE",
+      "symbol": "PAKKA",
+      "company": "PAKKA LIMITED",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-30",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026 and other business matters",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-28",
       "filedTimeIst": ""
     },
     {
