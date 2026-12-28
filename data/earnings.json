@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T06:27:17+05:30",
+  "updatedAt": "2026-12-28T10:32:29+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
   "eventCount": 58,
@@ -19,7 +19,8 @@
       "summary": "To consider and approve the financial results for the period ended Jun 30, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "106896825",
@@ -72,7 +73,8 @@
       "summary": "To consider and approve the financial results for the period ended September 30, 2026 and other business matters",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_MONOMARK_2026-12-30_RESULT_DATE",
@@ -89,7 +91,8 @@
       "summary": "To consider and approve the un-audited financial results for the period ended September 30, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_UJINPHARMA_2026-12-30_RESULT_DATE",
@@ -106,7 +109,8 @@
       "summary": "To consider and approve the financial results for the period ended September 30, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_SRGHFL_2026-12-31_RESULT_DATE",
@@ -123,7 +127,8 @@
       "summary": "To consider and approve the financial results for the period ended September 30, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_PRISMOYO_2027-01-07_RESULT_DATE",
@@ -140,7 +145,8 @@
       "summary": "To consider and approve the Unaudited Standalone and Consolidated Financial Results of the Company for the quarter and half year ended September 30, 2026, along with the Limited Review Report thereon.",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_CRAMC_2027-01-11_RESULT_DATE",
@@ -157,7 +163,8 @@
       "summary": "Canara Robeco Asset Management Company Limited has informed the Exchange about Board Meeting to be held on January 11, 2027 to inter-alia consider and approve the Unaudited Financial results of the Company for the quarter and nine months ended December 31, 2026.",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_GMBREW_2027-01-12_RESULT_DATE",
@@ -174,7 +181,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_HCLTECH_2027-01-12_RESULT_DATE",
@@ -191,7 +199,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026 and dividend",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_TCS_2027-01-12_RESULT_DATE",
@@ -208,7 +217,8 @@
       "summary": "To consider and approve the audited financial results of the Company for the period ended December 31, 2026 and consideration of declaration of interim dividend",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_ICICIGI_2027-01-13_RESULT_DATE",
@@ -225,7 +235,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_ICICILIFE_2027-01-13_RESULT_DATE",
@@ -242,7 +253,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_INFY_2027-01-13_RESULT_DATE",
@@ -259,7 +271,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_TATATECH_2027-01-13_RESULT_DATE",
@@ -276,7 +289,8 @@
       "summary": "To consider and approve the Unaudited Standalone and Consolidated Financial Results for the quarter and nine months ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_ANGELONE_2027-01-14_RESULT_DATE",
@@ -293,7 +307,8 @@
       "summary": "ANGEL ONE LIMITED has informed the Exchange about Board Meeting to be held on January 14, 2027 inter-alia to consider and approve unaudited standalone and consolidated financial results (with Limited Review) for the quarter and nine months ending December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
       "id": "evcal_CEATLTD_2027-01-14_RESULT_DATE",
