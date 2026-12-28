@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-28T11:08:26+05:30",
+  "updatedAt": "2026-12-28T13:29:11+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
-  "eventCount": 63,
+  "eventCount": 68,
   "events": [
     {
       "id": "evcal_VIVIMEDLAB_2026-12-28_RESULT_DATE",
@@ -147,6 +147,25 @@
       "filedDate": "2026-12-26",
       "filedTimeIst": "",
       "enrichedAt": "2026-12-28T10:32:29+05:30"
+    },
+    {
+      "id": "evcal_PLASTIBLEN_2027-01-08_RESULT_DATE",
+      "symbol": "PLASTIBLEN",
+      "company": "Plastiblends India Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-08",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-28",
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T13:29:11+05:30"
     },
     {
       "id": "evcal_CRAMC_2027-01-11_RESULT_DATE",
@@ -634,6 +653,24 @@
       "filedTimeIst": ""
     },
     {
+      "id": "106899739_EARNINGS_CALL",
+      "symbol": "MAHLOG",
+      "company": "Mahindra Logistics Limited",
+      "isin": "INE766P01016",
+      "type": "EARNINGS_CALL",
+      "callKind": "QUARTERLY",
+      "isQuarterlyCall": true,
+      "eventDate": "2027-01-25",
+      "eventTime": "05:30 PM IST",
+      "platform": "DiamondPass",
+      "registrationUrl": "https://services.choruscall.in/DiamondPassRegistration/register?confirmationNumber=1580297&linkSecurityString=e41826721",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/MAHLOG18_28122026130018_SEintimationEarningscallQ3FY27.pdf",
+      "summary": "In compliance with Regulation 30(6) read with Schedule III and other applicable provisions of the SEBI Listing Regulations, we hereby inform you that an earnings conference call for the unaudited Standalone and Consolidated Financial Results of the Company for the third quarter and nine months ended 31 December 2026, is scheduled to be held on 25 January 2027",
+      "notes": "",
+      "filedDate": "2026-12-28",
+      "filedTimeIst": "13:01:30"
+    },
+    {
       "id": "evcal_CAMS_2027-01-25_RESULT_DATE",
       "symbol": "CAMS",
       "company": "Computer Age Management Services Limited",
@@ -648,6 +685,24 @@
       "summary": "To consider and approve the financial results for the quarter ended December 31, 2026 and dividend",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
+      "filedTimeIst": ""
+    },
+    {
+      "id": "evcal_MAHLOG_2027-01-25_RESULT_DATE",
+      "symbol": "MAHLOG",
+      "company": "Mahindra Logistics Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-25",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026 and other business matters",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-28",
       "filedTimeIst": ""
     },
     {
@@ -801,6 +856,24 @@
       "summary": "To consider and approve the unaudited financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
+      "filedTimeIst": ""
+    },
+    {
+      "id": "evcal_EXIDEIND_2027-01-29_RESULT_DATE",
+      "symbol": "EXIDEIND",
+      "company": "Exide Industries Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-29",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the unaudited financial results of the Company for the quarter and nine months ending 31st December 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-28",
       "filedTimeIst": ""
     },
     {
@@ -990,6 +1063,24 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026 and other business matters",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
+      "filedTimeIst": ""
+    },
+    {
+      "id": "evcal_MFSL_2027-02-10_RESULT_DATE",
+      "symbol": "MFSL",
+      "company": "Max Financial Services Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-02-10",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-28",
       "filedTimeIst": ""
     },
     {

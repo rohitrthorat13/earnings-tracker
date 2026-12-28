@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-28T11:08:26+05:30",
+  "updatedAt": "2026-12-28T13:29:11+05:30",
   "masterUpdatedAt": "2026-12-27T21:33:12+05:30",
-  "companyCount": 2683,
+  "companyCount": 2684,
   "companies": [
     {
       "symbol": "20MICRONS",
@@ -2462,6 +2462,10 @@
     {
       "symbol": "DHARMAJ",
       "name": "Dharmaj Crop Guard Limited"
+    },
+    {
+      "symbol": "DHARSUGAR",
+      "name": "Dharani Sugars & Chemicals Limited"
     },
     {
       "symbol": "DHATRE",
