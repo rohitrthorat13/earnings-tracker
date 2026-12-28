@@ -1,27 +1,9 @@
 {
-  "updatedAt": "2026-12-28T13:29:11+05:30",
+  "updatedAt": "2026-12-29T00:25:20+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
-  "eventCount": 68,
+  "eventCount": 78,
   "events": [
-    {
-      "id": "evcal_VIVIMEDLAB_2026-12-28_RESULT_DATE",
-      "symbol": "VIVIMEDLAB",
-      "company": "Vivimed Labs Limited",
-      "isin": "",
-      "type": "RESULT_DATE",
-      "isQuarterlyCall": false,
-      "eventDate": "2026-12-28",
-      "eventTime": "",
-      "platform": "Board Meeting",
-      "registrationUrl": "",
-      "pdfUrl": "",
-      "summary": "To consider and approve the financial results for the period ended Jun 30, 2026",
-      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
-      "filedDate": "2026-12-26",
-      "filedTimeIst": "",
-      "enrichedAt": "2026-12-28T10:32:29+05:30"
-    },
     {
       "id": "106896825",
       "symbol": "MATANGI",
@@ -131,6 +113,25 @@
       "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
+      "id": "evcal_TMCINDIA_2026-12-31_RESULT_DATE",
+      "symbol": "TMCINDIA",
+      "company": "TMC Transformers (India) Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2026-12-31",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended September 30, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-29",
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-29T00:25:20+05:30"
+    },
+    {
       "id": "evcal_PRISMOYO_2027-01-07_RESULT_DATE",
       "symbol": "PRISMOYO",
       "company": "Oravel Stays Limited",
@@ -184,6 +185,24 @@
       "filedDate": "2026-12-26",
       "filedTimeIst": "",
       "enrichedAt": "2026-12-28T10:32:29+05:30"
+    },
+    {
+      "id": "evcal_ICICIAMC_2027-01-11_RESULT_DATE",
+      "symbol": "ICICIAMC",
+      "company": "ICICI Prudential Asset Management Company Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-11",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-29",
+      "filedTimeIst": ""
     },
     {
       "id": "evcal_GMBREW_2027-01-12_RESULT_DATE",
@@ -366,6 +385,24 @@
       "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
+      "id": "evcal_HDBFS_2027-01-14_RESULT_DATE",
+      "symbol": "HDBFS",
+      "company": "HDB Financial Services Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-14",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the unaudited financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-29",
+      "filedTimeIst": ""
+    },
+    {
       "id": "evcal_AXISBANK_2027-01-16_RESULT_DATE",
       "symbol": "AXISBANK",
       "company": "Axis Bank Limited",
@@ -492,6 +529,24 @@
       "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
+      "id": "evcal_ADANIPOWER_2027-01-20_RESULT_DATE",
+      "symbol": "ADANIPOWER",
+      "company": "Adani Power Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-20",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-29",
+      "filedTimeIst": ""
+    },
+    {
       "id": "106898446",
       "symbol": "MANKIND",
       "company": "Mankind Pharma Limited",
@@ -564,6 +619,24 @@
       "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
+      "id": "evcal_GLOBUSSPR_2027-01-21_RESULT_DATE",
+      "symbol": "GLOBUSSPR",
+      "company": "Globus Spirits Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-21",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-29",
+      "filedTimeIst": ""
+    },
+    {
       "id": "evcal_CIPLA_2027-01-22_RESULT_DATE",
       "symbol": "CIPLA",
       "company": "Cipla Limited",
@@ -618,6 +691,24 @@
       "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
+      "id": "evcal_ATUL_2027-01-22_RESULT_DATE",
+      "symbol": "ATUL",
+      "company": "Atul Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-22",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-29",
+      "filedTimeIst": ""
+    },
+    {
       "id": "evcal_INDUSINDBK_2027-01-23_RESULT_DATE",
       "symbol": "INDUSINDBK",
       "company": "IndusInd Bank Limited",
@@ -650,6 +741,24 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
+      "filedTimeIst": ""
+    },
+    {
+      "id": "evcal_SBFC_2027-01-23_RESULT_DATE",
+      "symbol": "SBFC",
+      "company": "SBFC Finance Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-23",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-29",
       "filedTimeIst": ""
     },
     {
@@ -808,6 +917,42 @@
       "filedTimeIst": ""
     },
     {
+      "id": "evcal_BLUESTARCO_2027-01-28_RESULT_DATE",
+      "symbol": "BLUESTARCO",
+      "company": "Blue Star Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-28",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-29",
+      "filedTimeIst": ""
+    },
+    {
+      "id": "evcal_MHRIL_2027-01-28_RESULT_DATE",
+      "symbol": "MHRIL",
+      "company": "Mahindra Holidays & Resorts India Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-28",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-29",
+      "filedTimeIst": ""
+    },
+    {
       "id": "evcal_BBL_2027-01-29_RESULT_DATE",
       "symbol": "BBL",
       "company": "Bharat Bijlee Limited",
@@ -963,6 +1108,24 @@
       "filedTimeIst": ""
     },
     {
+      "id": "evcal_KANSAINER_2027-02-03_RESULT_DATE",
+      "symbol": "KANSAINER",
+      "company": "Kansai Nerolac Paints Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-02-03",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To inter-alia consider and approve the Unaudited Financial Results of the Company for the quarter and nine months ended 31st December, 2026.",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-29",
+      "filedTimeIst": ""
+    },
+    {
       "id": "106896880",
       "symbol": "FRACTAL",
       "company": "Fractal Analytics Limited",
@@ -979,6 +1142,24 @@
       "filedTimeIst": "13:35:33",
       "isQuarterlyCall": true,
       "callKind": "QUARTERLY"
+    },
+    {
+      "id": "evcal_STARHEALTH_2027-02-04_RESULT_DATE",
+      "symbol": "STARHEALTH",
+      "company": "Star Health and Allied Insurance Company Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-02-04",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the unaudited standalone financial results for the quarter and nine months ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-29",
+      "filedTimeIst": ""
     },
     {
       "id": "evcal_ARE&M_2027-02-05_RESULT_DATE",
@@ -1101,24 +1282,6 @@
       "filedTimeIst": ""
     },
     {
-      "id": "106892854_EARNINGS_CALL",
-      "symbol": "PNBHOUSING",
-      "company": "PNB Housing Finance Limited",
-      "isin": "INE572E01012",
-      "type": "EARNINGS_CALL",
-      "callKind": "QUARTERLY",
-      "isQuarterlyCall": true,
-      "eventDate": "2026-12-21",
-      "eventTime": "12:00 PM IST",
-      "platform": "Schedule",
-      "registrationUrl": "",
-      "pdfUrl": "https://nsearchives.nseindia.in/corporate/PNBHOUSING_21122026181442_GoldmanSachsOutcomeDec212026sd.pdf",
-      "summary": "PNB Housing Finance Limited has informed the Exchange about Analysts or institutional investors meet - Outcome",
-      "notes": "",
-      "filedDate": "2026-12-21",
-      "filedTimeIst": "18:15:39"
-    },
-    {
       "id": "106890139_EARNINGS_CALL",
       "symbol": "TRAVELPLUS",
       "company": "Travelstack Tech Limited",
@@ -1207,6 +1370,24 @@
       "notes": "",
       "filedDate": "2026-12-21",
       "filedTimeIst": "17:59:21"
+    },
+    {
+      "id": "evcal_VIVIMEDLAB_2026-12-28_RESULT_DATE",
+      "symbol": "VIVIMEDLAB",
+      "company": "Vivimed Labs Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "isQuarterlyCall": false,
+      "eventDate": "2026-12-28",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended Jun 30, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-26",
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T10:32:29+05:30"
     }
   ]
 }

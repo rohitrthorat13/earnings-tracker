@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-28T13:29:11+05:30",
-  "masterUpdatedAt": "2026-12-27T21:33:12+05:30",
-  "companyCount": 2684,
+  "updatedAt": "2026-12-29T00:25:20+05:30",
+  "masterUpdatedAt": "2026-12-29T00:25:20+05:30",
+  "companyCount": 2698,
   "companies": [
     {
       "symbol": "20MICRONS",
@@ -45,7 +45,7 @@
     },
     {
       "symbol": "AAATECH",
-      "name": "Aaa Technologies Limited"
+      "name": "AAA Technologies Limited"
     },
     {
       "symbol": "AADHARHFC",
@@ -425,7 +425,7 @@
     },
     {
       "symbol": "AKASH",
-      "name": "Akash Infra Projects Limited"
+      "name": "Akash Infra-Projects Limited"
     },
     {
       "symbol": "AKCAPIT",
@@ -610,6 +610,10 @@
     {
       "symbol": "ANIKINDS",
       "name": "Anik Industries Limited"
+    },
+    {
+      "symbol": "ANJALILAB",
+      "name": "Anjali LabTech Limited"
     },
     {
       "symbol": "ANKITMETAL",
@@ -1752,6 +1756,10 @@
       "name": "California Software Company Limited"
     },
     {
+      "symbol": "CAMLIN-RE1",
+      "name": "Camlin Fine Sciences Limited-RE"
+    },
+    {
       "symbol": "CAMLINFINE",
       "name": "Camlin Fine Sciences Limited"
     },
@@ -1900,6 +1908,10 @@
       "name": "Cera Sanitaryware Limited"
     },
     {
+      "symbol": "CEREBRAINT",
+      "name": "Cerebra Integrated Technologies Limited"
+    },
+    {
       "symbol": "CESC",
       "name": "CESC Limited"
     },
@@ -2014,6 +2026,10 @@
     {
       "symbol": "CLSEL",
       "name": "Chaman Lal Setia Exports Limited"
+    },
+    {
+      "symbol": "CMICABLES",
+      "name": "CMI Limited"
     },
     {
       "symbol": "CMLL",
@@ -2704,6 +2720,10 @@
       "name": "Edelweiss Financial Services Limited"
     },
     {
+      "symbol": "EDUCOMP",
+      "name": "Educomp Solutions Limited"
+    },
+    {
       "symbol": "EFCIL",
       "name": "EFC (I) Limited"
     },
@@ -2906,6 +2926,10 @@
     {
       "symbol": "ERIS",
       "name": "Eris Lifesciences Limited"
+    },
+    {
+      "symbol": "EROSMEDIA",
+      "name": "Eros International Media Limited"
     },
     {
       "symbol": "ESABINDIA",
@@ -5400,6 +5424,10 @@
       "name": "La Opala RG Limited"
     },
     {
+      "symbol": "LASA",
+      "name": "Lasa Supergenerics Limited"
+    },
+    {
       "symbol": "LASERPOWER",
       "name": "Laser Power & Infra Limited"
     },
@@ -5442,6 +5470,10 @@
     {
       "symbol": "LEAPIND",
       "name": "LEAP India Limited"
+    },
+    {
+      "symbol": "LEEL",
+      "name": "LEEL Electricals Limited"
     },
     {
       "symbol": "LEENEE",
@@ -6074,6 +6106,10 @@
     {
       "symbol": "MITSU",
       "name": "Mitsu Chem Plast Limited"
+    },
+    {
+      "symbol": "MITTAL",
+      "name": "Mittal Life Style Limited"
     },
     {
       "symbol": "MKEXIM",
@@ -7620,6 +7656,10 @@
       "name": "Raj Television Network Limited"
     },
     {
+      "symbol": "RAJVIR",
+      "name": "Rajvir Industries Limited"
+    },
+    {
       "symbol": "RALLIS",
       "name": "Rallis India Limited"
     },
@@ -8344,6 +8384,10 @@
       "name": "Saint Gobain Sekurit India Limited"
     },
     {
+      "symbol": "SELMC",
+      "name": "SEL Manufacturing Company Limited"
+    },
+    {
       "symbol": "SEMAC",
       "name": "Semac Construction Limited"
     },
@@ -8762,6 +8806,10 @@
     {
       "symbol": "SKFINDUS",
       "name": "SKF India (Industrial) Limited"
+    },
+    {
+      "symbol": "SKIL",
+      "name": "SKIL Infrastructure Limited"
     },
     {
       "symbol": "SKIPPER",
@@ -10028,6 +10076,10 @@
       "name": "The United Nilgiri Tea Estates Company Limited"
     },
     {
+      "symbol": "UNIVAFOODS",
+      "name": "Univa Foods Limited"
+    },
+    {
       "symbol": "UNIVASTU",
       "name": "Univastu India Limited"
     },
@@ -10490,6 +10542,10 @@
     {
       "symbol": "WANBURY",
       "name": "Wanbury Limited"
+    },
+    {
+      "symbol": "WARDINMOBI",
+      "name": "Wardwizard Innovations & Mobility Limited"
     },
     {
       "symbol": "WATERBASE",
