@@ -4,12 +4,12 @@ Hourly NSE corporate announcement fetcher, event-calendar merger & PDF parser.
 
 Strictly tracks ONLY:
   1. Upcoming Result Dates (Board Meeting intimations for financial results + NSE Event Calendar)
-  2. Quarterly / Financial Results Earnings Calls
+  2. Quarterly / Financial Results Earnings Calls (including calls bundled inside Board Meeting PDFs)
   3. Acquisition / M&A related investor conference calls
 
 Everything else (routine 1-on-1 / group investor meetings, broker conferences,
-plant visits, transcripts, recordings, outcomes, newspaper publications, etc.)
-is ignored and pruned automatically.
+plant visits, pure trading-window notices, transcripts, recordings, outcomes,
+newspaper publications, etc.) is ignored and pruned automatically.
 
 Outputs:
   data/earnings.json   Rolling upcoming result dates + earnings/acquisition calls
@@ -48,6 +48,20 @@ LOOKBACK_DAYS = max(0, int(os.environ.get("LOOKBACK_DAYS", "1") or "1"))
 BACKFILL_WATCHLIST = os.environ.get("BACKFILL_WATCHLIST", "0").strip().lower() in ("1", "true", "yes")
 WATCHLIST_BACKFILL_DAYS = max(7, int(os.environ.get("WATCHLIST_BACKFILL_DAYS", "30") or "30"))
 ENABLE_NSE_EVENT_CALENDAR = os.environ.get("ENABLE_NSE_EVENT_CALENDAR", "1").strip().lower() in ("1", "true", "yes")
+
+# Event-calendar enrichment: fetches per-symbol filings for upcoming Event Calendar
+# companies that do not yet have an official Board Meeting / Call PDF.
+# Defaults to 1 call/hour on anonymous quota (keeps total <= 48 calls/day),
+# or up to 15 calls during manual backfill / when PIPEWORX_API_KEY is configured.
+_default_enrich_limit = 15 if (PIPEWORX_API_KEY or LOOKBACK_DAYS > 1) else 1
+EVCAL_ENRICH_MAX_CALLS = max(0, int(os.environ.get("EVCAL_ENRICH_MAX_CALLS", str(_default_enrich_limit)) or "0"))
+EVCAL_ENRICH_LOOKBACK_DAYS = max(7, int(os.environ.get("EVCAL_ENRICH_LOOKBACK_DAYS", "21") or "21"))
+EVCAL_RECHECK_HOURS = 24
+EXTRA_SYMBOLS = [
+    s.strip().upper()
+    for s in os.environ.get("EXTRA_SYMBOLS", "").split(",")
+    if s.strip()
+]
 
 MASTER_REFRESH_HOURS = 24
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
@@ -146,10 +160,11 @@ ACQUISITION_CALL_PATTERNS = (
     re.compile(r"\bm\s*&\s*a\b", re.IGNORECASE),
 )
 
-# Must also confirm an acquisition filing is actually an investor/analyst call (not a routine M&A press release).
+# Must confirm a filing is actually an investor/analyst call (not a plain board meeting or M&A press release).
 CALL_CONFIRM_RE = re.compile(
     r"\b(conference\s+call|con[\.\s]*call|concall|investor\s+call|analyst\s+call|"
-    r"earnings\s+call|webinar|dial[\s\-]*in|diamond\s*pass|choruscall|zoom\.us)\b",
+    r"earnings?\s+(?:conference\s+)?call|results?\s+(?:conference\s+)?call|"
+    r"webinar|dial[\s\-]*in|diamond\s*pass|choruscall|zoom\.us|pre[\s\-]*registration)\b",
     re.IGNORECASE,
 )
 
@@ -174,11 +189,12 @@ RESULT_CONTEXT_KEYWORDS = (
     "annual result",
 )
 
+# NOTE: "trading window" is handled conditionally in classify_announcement_candidates()
+# so combined Board Meeting + Trading Window filings (like LTTS) are NOT dropped.
 SKIP_RESULT_KEYWORDS = (
     "outcome",
     "newspaper",
     "publication of",
-    "trading window",
     "integrated filing",
     "corrigendum to financial results",
     "statement of deviation",
@@ -244,15 +260,38 @@ QUARTER_END_CTX_RE = re.compile(
     re.IGNORECASE,
 )
 
-EVENT_CTX_RE = re.compile(
-    r"(?:will\s+be\s+held|to\s+be\s+held|scheduled\s+(?:to\s+be\s+held\s+)?on|"
-    r"board\s+meeting\s+(?:is\s+)?(?:scheduled\s+)?on|conference\s+call\s+on|"
-    r"earnings\s+call\s+on|call\s+will\s+be\s+held)\b",
+# Ignore trading-window closure ranges like "trading window shall remain closed from January 1, 2027 till January 21, 2027"
+TRADING_WINDOW_CTX_RE = re.compile(
+    r"(?:trading\s+window[\s\S]{0,120}?(?:closed|closure|commencing|from|w\.?e\.?f\.?|till|until|upto|up\s+to|re-?open)\s*(?:from|on|w\.?e\.?f\.?)?\s*$|"
+    r"(?:remain\s+closed|closed\s+from|closure\s+from)\s*(?:w\.?e\.?f\.?)?\s*$)",
     re.IGNORECASE,
 )
 
-TIME_RE = re.compile(
-    r"\b(\d{1,2}[:.]\d{2})\s*(A\.?M\.?|P\.?M\.?)\s*(?:IST|to|onwards|\-)?",
+EVENT_CTX_RE = re.compile(
+    r"(?:will\s+be\s+held|to\s+be\s+held|scheduled\s+(?:to\s+be\s+held\s+)?on|"
+    r"board\s+meeting\s+(?:is\s+)?(?:scheduled\s+)?on|conference\s+call\s+(?:is\s+scheduled\s+)?on|"
+    r"earnings\s+call\s+on|call\s+will\s+be\s+held|host\s+(?:an?\s+)?(?:earnings\s+)?(?:conference\s+)?call\s+on)\b",
+    re.IGNORECASE,
+)
+
+CALL_DATE_CTX_RE = re.compile(
+    r"(?:earnings?\s+(?:conference\s+)?call|conference\s+call|con[\.\s]*call|concall|webinar|investor\s+call|analyst\s+call)",
+    re.IGNORECASE,
+)
+
+RESULT_DATE_CTX_RE = re.compile(
+    r"(?:board\s+meeting|meeting\s+of\s+the\s+board|board\s+of\s+directors)",
+    re.IGNORECASE,
+)
+
+TIME_12H_RE = re.compile(
+    r"\b(\d{1,2})[:.](\d{2})\s*(A\.?M\.?|P\.?M\.?)\s*(?:IST|to|onwards|\-)?",
+    re.IGNORECASE,
+)
+
+# Matches 24-hour Indian filing formats: "18:15 hrs IST", "18.15 hours", "16:00 IST"
+TIME_24H_RE = re.compile(
+    r"\b([01]?\d|2[0-3])[:.]([0-5]\d)\s*(?:hrs?\.?|hours?)\s*(?:\(?IST\)?)?|\b(1[3-9]|2[0-3])[:.]([0-5]\d)\s*(?:\(?IST\)?)",
     re.IGNORECASE,
 )
 
@@ -311,7 +350,7 @@ class PipeworxClient:
             "params": {
                 "protocolVersion": "2025-03-26",
                 "capabilities": {},
-                "clientInfo": {"name": "earnings-tracker-fetcher", "version": "2.1.0"},
+                "clientInfo": {"name": "earnings-tracker-fetcher", "version": "2.2.0"},
             },
         }
         self._req_id += 1
@@ -380,7 +419,7 @@ def fetch_nse_event_calendar(
 ) -> list[dict[str, Any]]:
     """
     Best-effort fetch of NSE's official upcoming Event Calendar (Board Meetings for Results).
-    Catches early intimations like TCS / HCLTECH even if filed weeks ago.
+    Catches early intimations like TCS / HCLTECH / LTTS even if filed weeks ago.
     Returns [] gracefully if NSE Akamai blocks the runner IP.
     """
     s = requests.Session()
@@ -543,10 +582,18 @@ def pick_registration_url(uris: list[str]) -> str | None:
     return candidates[0][1]
 
 
-def extract_event_date(text: str, filing_date_str: str, summary: str = "") -> str | None:
+def extract_event_date(
+    text: str,
+    filing_date_str: str,
+    summary: str = "",
+    prefer_kind: str = "",
+) -> str | None:
     """
     Find the most likely upcoming event date in summary + PDF text,
-    ignoring boilerplate like 'quarter / nine months ending December 31, 2026'.
+    ignoring quarter-end boilerplate ('quarter ending December 31, 2026')
+    and trading-window closure ranges ('trading window closed from January 1, 2027').
+    When prefer_kind is 'EARNINGS_CALL' or 'RESULT_DATE', boosts dates appearing
+    near the corresponding section in combined PDFs.
     """
     try:
         filing_date = dt.date.fromisoformat(filing_date_str)
@@ -575,14 +622,23 @@ def extract_event_date(text: str, filing_date_str: str, summary: str = "") -> st
             if not (filing_date <= d <= filing_date + dt.timedelta(days=120)):
                 continue
 
-            before = corpus[max(0, m.start() - 90):m.start()]
+            before = corpus[max(0, m.start() - 140):m.start()]
+            window = corpus[max(0, m.start() - 160):min(len(corpus), m.end() + 80)]
+
             if QUARTER_END_CTX_RE.search(before):
                 continue
+            if TRADING_WINDOW_CTX_RE.search(before):
+                continue
 
-            if EVENT_CTX_RE.search(before):
+            has_event_verb = bool(EVENT_CTX_RE.search(before))
+            if prefer_kind == "EARNINGS_CALL" and CALL_DATE_CTX_RE.search(window):
                 priority = 0 if d > filing_date else 1
-            else:
+            elif prefer_kind == "RESULT_DATE" and RESULT_DATE_CTX_RE.search(window):
+                priority = 0 if d > filing_date else 1
+            elif has_event_verb:
                 priority = 2 if d > filing_date else 3
+            else:
+                priority = 4 if d > filing_date else 5
 
             scored.append((priority, d))
 
@@ -592,21 +648,57 @@ def extract_event_date(text: str, filing_date_str: str, summary: str = "") -> st
     return scored[0][1].isoformat()
 
 
+def _format_12h_ist(hour_24: int, minute: int) -> str:
+    ampm = "AM" if hour_24 < 12 else "PM"
+    h12 = hour_24 % 12
+    if h12 == 0:
+        h12 = 12
+    return f"{h12:02d}:{minute:02d} {ampm} IST"
+
+
 def extract_event_time(text: str, summary: str = "") -> str | None:
-    for blob in (summary, text):
-        m = TIME_RE.search(blob or "")
-        if m:
-            raw_time = m.group(1).replace(".", ":")
-            ampm = m.group(2).replace(".", "").upper()
-            return f"{raw_time} {ampm} IST"
-    return None
+    """
+    Extract event time in normalized 'HH:MM AM/PM IST' format.
+    Supports both 12-hour ('6:15 PM IST') and 24-hour ('18:15 hrs IST') Indian filing formats.
+    Prioritizes times appearing near call/schedule context in combined PDFs.
+    """
+    corpus = f"{summary}\n{text}"
+    matches: list[tuple[int, str]] = []
+
+    for m in TIME_12H_RE.finditer(corpus):
+        hour = int(m.group(1))
+        minute = int(m.group(2))
+        if not (1 <= hour <= 12 and 0 <= minute <= 59):
+            continue
+        ampm = m.group(3).replace(".", "").upper()
+        h24 = (hour % 12) + (12 if ampm == "PM" else 0)
+        ctx = corpus[max(0, m.start() - 160):min(len(corpus), m.end() + 80)]
+        prio = 0 if CALL_DATE_CTX_RE.search(ctx) else 1
+        matches.append((prio, _format_12h_ist(h24, minute)))
+
+    for m in TIME_24H_RE.finditer(corpus):
+        h_str = m.group(1) if m.group(1) is not None else m.group(3)
+        m_str = m.group(2) if m.group(2) is not None else m.group(4)
+        hour = int(h_str)
+        minute = int(m_str)
+        if not (0 <= hour <= 23 and 0 <= minute <= 59):
+            continue
+        ctx = corpus[max(0, m.start() - 160):min(len(corpus), m.end() + 80)]
+        prio = 0 if CALL_DATE_CTX_RE.search(ctx) else 1
+        matches.append((prio, _format_12h_ist(hour, minute)))
+
+    if not matches:
+        return None
+    matches.sort(key=lambda pair: pair[0])
+    return matches[0][1]
 
 
 def classify_announcement_candidates(ann: dict[str, Any]) -> list[str]:
     """
     Stage-1 pre-PDF candidate filter.
     Returns candidate event types ('EARNINGS_CALL' and/or 'RESULT_DATE').
-    Call candidates are then strictly validated post-PDF by classify_call_kind().
+    Note: Combined Board Meeting + Trading Window filings (e.g. LTTS) are KEPT,
+    while standalone Trading Window Closure notices are skipped.
     """
     cat = (ann.get("category") or "").lower()
     summary = (ann.get("summary") or "").lower()
@@ -618,8 +710,6 @@ def classify_announcement_candidates(ann: dict[str, Any]) -> list[str]:
         or any(k in summary for k in CALL_CANDIDATE_KEYWORDS)
     )
     if is_call_candidate and not any(sk in combined for sk in SKIP_CALL_KEYWORDS):
-        # Skip obvious routine 1-on-1 / conference meets right away if summary explicitly says so
-        # and does not mention earnings/results or acquisition/M&A.
         has_routine = any(rk in summary for rk in ROUTINE_MEET_KEYWORDS)
         has_special = (
             any(p.search(summary) for p in QUARTERLY_CALL_PATTERNS)
@@ -633,8 +723,18 @@ def classify_announcement_candidates(ann: dict[str, Any]) -> list[str]:
         or any(k in summary for k in RESULT_INTIMATION_KEYWORDS)
     )
     has_result_words = any(k in combined for k in RESULT_CONTEXT_KEYWORDS)
-    if is_bm_intimation and not any(sk in combined for sk in SKIP_RESULT_KEYWORDS):
-        if has_result_words or "board meeting intimation" in cat:
+
+    # Reject pure Trading Window notices (even if worded "prior intimation of trading window closure
+    # for financial results"), while ALLOWING combined Board Meeting + Trading Window filings (like LTTS).
+    mentions_board_meeting = "board meeting" in combined or "meeting of the board" in combined
+    is_pure_trading_window = "trading window" in combined and not mentions_board_meeting
+
+    if (
+        is_bm_intimation
+        and not is_pure_trading_window
+        and not any(sk in combined for sk in SKIP_RESULT_KEYWORDS)
+    ):
+        if has_result_words or "board meeting intimation" in cat or "board meeting" in cat:
             types.append("RESULT_DATE")
 
     return types
@@ -646,22 +746,21 @@ def classify_call_kind(
     pdf_url: str,
     reg_url: str | None,
     is_scanned: bool = False,
+    from_board_meeting_pdf: bool = False,
 ) -> str | None:
     """
     Stage-2 strict post-PDF gatekeeper for call filings.
     Returns:
       - 'QUARTERLY'   -> Quarterly / H1 / FY financial results earnings call
       - 'ACQUISITION' -> Acquisition / merger / demerger / M&A investor call
-      - None          -> Routine 1-on-1 / broker meet / unrelated filing (IGNORE)
+      - None          -> Routine 1-on-1 / broker meet / plain board meeting (IGNORE)
     """
     filename = (pdf_url or "").rsplit("/", 1)[-1]
-    # Replace underscores/hyphens in PDF filename so regex word boundaries match (e.g. IntimationofEarningCall_sd.pdf)
     filename_clean = re.sub(r"[_\-]+", " ", filename)
-    body = text[:4000]
+    body = text[:5000]
     hay = f"{summary}\n{filename_clean}\n{body}"
     hay_lower = hay.lower()
 
-    # Reject post-event transcripts / recordings / outcomes discovered inside PDF text.
     if any(sk in f"{summary} {filename_clean}".lower() for sk in SKIP_CALL_KEYWORDS):
         return None
     if re.search(r"\b(transcript\s+of|audio\s+recording\s+of|video\s+recording\s+of)\b", body[:1200], re.IGNORECASE):
@@ -673,20 +772,22 @@ def classify_call_kind(
     has_acquisition = any(p.search(hay) for p in ACQUISITION_CALL_PATTERNS)
     has_call_confirm = bool(reg_url) or bool(CALL_CONFIRM_RE.search(hay))
 
+    # When scanning a Board Meeting PDF for a bundled call, REQUIRE explicit call confirmation
+    # (so plain Board Meeting intimations without any call section are not misclassified as calls).
+    if from_board_meeting_pdf and not has_call_confirm:
+        return None
+
     # 1. Quarterly / financial results earnings call
     if has_quarterly:
-        # Guard against a routine 1-on-1 broker meet letter whose footer mentions "quarterly results"
-        # without being an actual earnings/conference call.
         is_routine_only = any(rk in hay_lower for rk in ROUTINE_MEET_KEYWORDS) and not has_call_confirm
         if not is_routine_only:
             return "QUARTERLY"
 
-    # 2. Acquisition / M&A call (must also look like a call/webinar, not a plain Reg 30 acquisition press release)
+    # 2. Acquisition / M&A call
     if has_acquisition and has_call_confirm:
         return "ACQUISITION"
 
-    # 3. Scanned-PDF fallback: if PDF has almost no extractable text, keep ONLY if it has a
-    # direct public webinar/DiamondPass registration link AND does not look like a routine meet.
+    # 3. Scanned-PDF fallback: keep ONLY if direct public webinar/DiamondPass link exists
     if is_scanned and reg_url:
         reg_lower = reg_url.lower()
         is_public_call_link = any(d in reg_lower for d in ("diamondpass", "choruscall", "zoom.us/webinar"))
@@ -700,7 +801,7 @@ def is_false_positive_existing(ev: dict[str, Any]) -> bool:
     """
     Prune previously stored records that no longer match the strict policy:
       - Newspaper ads / board meeting outcomes under RESULT_DATE
-      - Routine non-result investor meetings (e.g., 1-on-1s, broker conferences) under EARNINGS_CALL
+      - Routine non-result investor meetings under EARNINGS_CALL
     """
     ev_type = ev.get("type")
     if ev_type == "RESULT_DATE":
@@ -713,7 +814,6 @@ def is_false_positive_existing(ev: dict[str, Any]) -> bool:
         existing_kind = (ev.get("callKind") or "").upper()
         if existing_kind in ("QUARTERLY", "ACQUISITION"):
             return False
-        # Re-classify legacy records that didn't have callKind yet.
         inferred = classify_call_kind(
             summary=ev.get("summary") or "",
             text=ev.get("notes") or "",
@@ -777,15 +877,27 @@ def fetch_nse_equity_master() -> dict[str, dict[str, str]]:
 
 
 def time_sort_minutes(t: str) -> int:
-    m = TIME_RE.search(t or "")
+    m = TIME_12H_RE.search(t or "")
     if not m:
         return 9999
-    parts = m.group(1).replace(".", ":").split(":")
-    h = int(parts[0]) % 12
-    mins = int(parts[1])
-    if m.group(2).replace(".", "").upper() == "PM":
+    h = int(m.group(1)) % 12
+    mins = int(m.group(2))
+    if m.group(3).replace(".", "").upper() == "PM":
         h += 12
     return h * 60 + mins
+
+
+def _needs_evcal_recheck(ev: dict[str, Any], now_ist: dt.datetime) -> bool:
+    last_raw = ev.get("enrichedAt") or ""
+    if not last_raw:
+        return True
+    try:
+        last_dt = dt.datetime.fromisoformat(last_raw)
+        if last_dt.tzinfo is None:
+            last_dt = last_dt.replace(tzinfo=IST)
+        return (now_ist - last_dt).total_seconds() / 3600.0 >= EVCAL_RECHECK_HOURS
+    except Exception:
+        return True
 
 
 def collect_announcements(client: PipeworxClient, today: dt.date) -> list[dict[str, Any]]:
@@ -795,8 +907,8 @@ def collect_announcements(client: PipeworxClient, today: dt.date) -> list[dict[s
       - If >= 280 rows return (peak earnings season), auto-splits into separate daily calls.
     Backfill mode (LOOKBACK_DAYS > 1):
       - Fetches day-by-day with a short pause so one failed day never aborts the whole run.
-    Optional watchlist backfill (BACKFILL_WATCHLIST=1):
-      - Queries last WATCHLIST_BACKFILL_DAYS per symbol in data/watchlist.json.
+    Optional watchlist / EXTRA_SYMBOLS backfill:
+      - Queries last WATCHLIST_BACKFILL_DAYS per symbol.
     """
     collected: list[dict[str, Any]] = []
     seen_ann_ids: set[str] = set()
@@ -838,22 +950,168 @@ def collect_announcements(client: PipeworxClient, today: dt.date) -> list[dict[s
                 print(f"  [warn] Skipped {day_iso} due to error: {exc}", file=sys.stderr)
             time.sleep(1.5)
 
+    per_symbol_targets: list[str] = []
     if BACKFILL_WATCHLIST:
         wl_data = load_json(WATCHLIST_FILE, {"symbols": []})
-        symbols = [normalize_symbol(s) for s in wl_data.get("symbols", []) if s]
+        per_symbol_targets.extend(normalize_symbol(s) for s in wl_data.get("symbols", []) if s)
+    if EXTRA_SYMBOLS:
+        per_symbol_targets.extend(normalize_symbol(s) for s in EXTRA_SYMBOLS if s)
+
+    unique_targets = list(dict.fromkeys(per_symbol_targets))
+    if unique_targets:
         wl_from = (today - dt.timedelta(days=WATCHLIST_BACKFILL_DAYS)).isoformat()
         wl_to = today.isoformat()
-        print(f"Watchlist backfill ({wl_from} -> {wl_to}) for {len(symbols)} symbol(s) ...")
-        for sym in symbols:
+        print(f"Per-symbol backfill ({wl_from} -> {wl_to}) for {len(unique_targets)} symbol(s) ...")
+        for sym in unique_targets:
             try:
                 batch = client.fetch_announcements(wl_from, wl_to, limit=50, symbol=sym)
                 print(f"  {sym}: {len(batch)} announcement(s)")
                 add_batch(batch)
             except Exception as exc:
-                print(f"  [warn] Watchlist backfill failed for {sym}: {exc}", file=sys.stderr)
+                print(f"  [warn] Per-symbol backfill failed for {sym}: {exc}", file=sys.stderr)
             time.sleep(1.5)
 
     return collected
+
+
+def process_announcements(
+    announcements: list[dict[str, Any]],
+    today_iso: str,
+    events_by_id: dict[str, dict[str, Any]],
+    existing_pdf_keys: set[tuple[str, str, str]],
+    existing_result_dates: set[tuple[str, str]],
+    companies_by_sym: dict[str, dict[str, str]],
+    pdf_cache: dict[str, tuple[str, list[str], bool]],
+) -> tuple[int, int]:
+    """
+    Parse candidate announcements, download PDFs, and emit RESULT_DATE and/or EARNINGS_CALL records.
+    Crucially, every RESULT_DATE Board Meeting PDF is also inspected for an embedded Earnings Call
+    (catches combined filings like LTTS where NSE's summary only says 'Board Meeting').
+    """
+    new_count = 0
+    ignored_meets = 0
+
+    for ann in announcements:
+        symbol = normalize_symbol(ann.get("symbol") or "")
+        company = (ann.get("company") or symbol).strip()
+        if symbol:
+            companies_by_sym[symbol] = {"symbol": symbol, "name": company}
+
+        event_types = classify_announcement_candidates(ann)
+        if not event_types:
+            continue
+
+        base_ann_id = str(ann.get("announcement_id") or f"{symbol}_{ann.get('date')}")
+        pdf_url = (ann.get("document_url") or "").strip()
+        summary = (ann.get("summary") or "").strip()
+        filing_date = ann.get("date") or today_iso
+
+        def ensure_pdf() -> tuple[str, list[str], bool]:
+            if pdf_url not in pdf_cache:
+                pdf_cache[pdf_url] = download_and_parse_pdf(pdf_url)
+            return pdf_cache[pdf_url]
+
+        def already_stored(ev_type: str) -> bool:
+            ev_id = f"{base_ann_id}_{ev_type}"
+            return (
+                ev_id in events_by_id
+                or (base_ann_id in events_by_id and events_by_id[base_ann_id].get("type") == ev_type)
+                or (bool(pdf_url) and (symbol, ev_type, pdf_url) in existing_pdf_keys)
+            )
+
+        def emit_record(
+            ev_type: str,
+            call_kind: str,
+            text: str,
+            uris: list[str],
+            is_scanned: bool,
+        ) -> None:
+            nonlocal new_count
+            ev_id = f"{base_ann_id}_{ev_type}"
+            reg_url = pick_registration_url(uris) if ev_type == "EARNINGS_CALL" else None
+            event_date = extract_event_date(text, filing_date, summary=summary, prefer_kind=ev_type)
+            event_time = extract_event_time(text, summary=summary) if ev_type == "EARNINGS_CALL" else None
+            platform = (
+                detect_platform(reg_url, f"{summary} {text[:2500]}")
+                if ev_type == "EARNINGS_CALL"
+                else "Board Meeting"
+            )
+
+            note_parts: list[str] = []
+            if ev_type == "EARNINGS_CALL":
+                if "revised" in summary.lower() or "revised registration" in text.lower():
+                    note_parts.append("Revised registration link filing.")
+                if reg_url is None and ("diamond" in text.lower() or is_scanned):
+                    note_parts.append("Link may be inside scanned PDF — tap PDF to inspect.")
+
+            if ev_type == "RESULT_DATE" and event_date:
+                evcal_placeholder_id = f"evcal_{symbol}_{event_date}_RESULT_DATE"
+                events_by_id.pop(evcal_placeholder_id, None)
+                existing_result_dates.add((symbol, event_date))
+
+            print(f"  + [{ev_type}{f':{call_kind}' if call_kind else ''}] {symbol} ({event_date or 'TBA'}): {pdf_url}")
+
+            events_by_id[ev_id] = {
+                "id": ev_id,
+                "symbol": symbol,
+                "company": company,
+                "isin": ann.get("isin") or "",
+                "type": ev_type,
+                "callKind": call_kind,
+                "isQuarterlyCall": call_kind == "QUARTERLY",
+                "eventDate": event_date or "",
+                "eventTime": event_time or "",
+                "platform": platform,
+                "registrationUrl": reg_url or "",
+                "pdfUrl": pdf_url,
+                "summary": summary,
+                "notes": " ".join(note_parts),
+                "filedDate": filing_date,
+                "filedTimeIst": ann.get("time_ist") or "",
+            }
+            if pdf_url:
+                existing_pdf_keys.add((symbol, ev_type, pdf_url))
+            new_count += 1
+
+        # 1. Process explicit RESULT_DATE candidate (and inspect its PDF for any bundled Earnings Call)
+        if "RESULT_DATE" in event_types:
+            need_res = not already_stored("RESULT_DATE")
+            need_bundled_call = "EARNINGS_CALL" not in event_types and not already_stored("EARNINGS_CALL")
+            if need_res or need_bundled_call:
+                text, uris, is_scanned = ensure_pdf()
+                if need_res:
+                    emit_record("RESULT_DATE", "", text, uris, is_scanned)
+                if need_bundled_call and (text or uris):
+                    reg_url = pick_registration_url(uris)
+                    bundled_kind = classify_call_kind(
+                        summary=summary,
+                        text=text,
+                        pdf_url=pdf_url,
+                        reg_url=reg_url,
+                        is_scanned=is_scanned,
+                        from_board_meeting_pdf=True,
+                    )
+                    if bundled_kind:
+                        emit_record("EARNINGS_CALL", bundled_kind, text, uris, is_scanned)
+
+        # 2. Process explicit EARNINGS_CALL candidate
+        if "EARNINGS_CALL" in event_types and not already_stored("EARNINGS_CALL"):
+            text, uris, is_scanned = ensure_pdf()
+            reg_url = pick_registration_url(uris)
+            call_kind = classify_call_kind(
+                summary=summary,
+                text=text,
+                pdf_url=pdf_url,
+                reg_url=reg_url,
+                is_scanned=is_scanned,
+                from_board_meeting_pdf=False,
+            )
+            if call_kind:
+                emit_record("EARNINGS_CALL", call_kind, text, uris, is_scanned)
+            else:
+                ignored_meets += 1
+
+    return new_count, ignored_meets
 
 
 def main() -> int:
@@ -911,98 +1169,18 @@ def main() -> int:
         except Exception as exc:
             print(f"  [warn] NSE master CSV refresh failed (keeping existing list): {exc}", file=sys.stderr)
 
-    new_count = 0
-    ignored_meets = 0
     pdf_cache: dict[str, tuple[str, list[str], bool]] = {}
+    new_count, ignored_meets = process_announcements(
+        announcements=announcements,
+        today_iso=today_iso,
+        events_by_id=events_by_id,
+        existing_pdf_keys=existing_pdf_keys,
+        existing_result_dates=existing_result_dates,
+        companies_by_sym=companies_by_sym,
+        pdf_cache=pdf_cache,
+    )
 
-    for ann in announcements:
-        symbol = normalize_symbol(ann.get("symbol") or "")
-        company = (ann.get("company") or symbol).strip()
-        if symbol:
-            companies_by_sym[symbol] = {"symbol": symbol, "name": company}
-
-        event_types = classify_announcement_candidates(ann)
-        if not event_types:
-            continue
-
-        base_ann_id = str(ann.get("announcement_id") or f"{symbol}_{ann.get('date')}")
-        pdf_url = (ann.get("document_url") or "").strip()
-        summary = (ann.get("summary") or "").strip()
-        filing_date = ann.get("date") or today_iso
-
-        for event_type in event_types:
-            ev_id = f"{base_ann_id}_{event_type}"
-            if (
-                ev_id in events_by_id
-                or (base_ann_id in events_by_id and events_by_id[base_ann_id].get("type") == event_type)
-                or (pdf_url and (symbol, event_type, pdf_url) in existing_pdf_keys)
-            ):
-                continue
-
-            if pdf_url not in pdf_cache:
-                pdf_cache[pdf_url] = download_and_parse_pdf(pdf_url)
-            text, uris, is_scanned = pdf_cache[pdf_url]
-
-            reg_url = pick_registration_url(uris) if event_type == "EARNINGS_CALL" else None
-            call_kind = ""
-
-            if event_type == "EARNINGS_CALL":
-                call_kind = classify_call_kind(
-                    summary=summary,
-                    text=text,
-                    pdf_url=pdf_url,
-                    reg_url=reg_url,
-                    is_scanned=is_scanned,
-                ) or ""
-                if not call_kind:
-                    ignored_meets += 1
-                    continue
-
-            print(f"  + [{event_type}{f':{call_kind}' if call_kind else ''}] {symbol}: {pdf_url}")
-
-            event_date = extract_event_date(text, filing_date, summary=summary)
-            event_time = extract_event_time(text, summary=summary)
-            platform = (
-                detect_platform(reg_url, f"{summary} {text[:2000]}")
-                if event_type == "EARNINGS_CALL"
-                else "Board Meeting"
-            )
-
-            note_parts: list[str] = []
-            if event_type == "EARNINGS_CALL":
-                if "revised" in summary.lower() or "revised registration" in text.lower():
-                    note_parts.append("Revised registration link filing.")
-                if reg_url is None and ("diamond" in text.lower() or is_scanned):
-                    note_parts.append("Link may be inside scanned PDF — tap PDF to inspect.")
-
-            if event_type == "RESULT_DATE" and event_date:
-                evcal_placeholder_id = f"evcal_{symbol}_{event_date}_RESULT_DATE"
-                events_by_id.pop(evcal_placeholder_id, None)
-                existing_result_dates.add((symbol, event_date))
-
-            events_by_id[ev_id] = {
-                "id": ev_id,
-                "symbol": symbol,
-                "company": company,
-                "isin": ann.get("isin") or "",
-                "type": event_type,
-                "callKind": call_kind,
-                "isQuarterlyCall": call_kind == "QUARTERLY",
-                "eventDate": event_date or "",
-                "eventTime": event_time or "",
-                "platform": platform,
-                "registrationUrl": reg_url or "",
-                "pdfUrl": pdf_url,
-                "summary": summary,
-                "notes": " ".join(note_parts),
-                "filedDate": filing_date,
-                "filedTimeIst": ann.get("time_ist") or "",
-            }
-            if pdf_url:
-                existing_pdf_keys.add((symbol, event_type, pdf_url))
-            new_count += 1
-
-    # Merge upcoming 60-day NSE Event Calendar result dates (fills early intimations like TCS/HCLTECH).
+    # Merge upcoming 60-day NSE Event Calendar result dates (catches early intimations like TCS/HCLTECH/LTTS).
     evcal_added = 0
     if ENABLE_NSE_EVENT_CALENDAR:
         for ev in fetch_nse_event_calendar(today, companies_by_sym, days_ahead=60):
@@ -1013,6 +1191,53 @@ def main() -> int:
                 evcal_added += 1
         if evcal_added:
             print(f"Merged {evcal_added} upcoming result date(s) from NSE Event Calendar.")
+
+    # Auto-enrich upcoming Event Calendar placeholders that lack an official PDF / Call schedule.
+    # This bypasses the 300-row market-wide daily cap for busy days (like LTTS's Dec 23 morning filing).
+    enriched_count = 0
+    if EVCAL_ENRICH_MAX_CALLS > 0:
+        evcal_placeholders = [
+            ev for ev in events_by_id.values()
+            if ev.get("id", "").startswith("evcal_")
+            and not ev.get("pdfUrl")
+            and (ev.get("eventDate") or "") >= today_iso
+            and _needs_evcal_recheck(ev, now_ist)
+        ]
+        # Soonest result dates get enriched first
+        evcal_placeholders.sort(key=lambda e: (e.get("eventDate") or "9999-99-99", e.get("symbol") or ""))
+
+        if evcal_placeholders:
+            enrich_from = (today - dt.timedelta(days=EVCAL_ENRICH_LOOKBACK_DAYS)).isoformat()
+            targets = evcal_placeholders[:EVCAL_ENRICH_MAX_CALLS]
+            print(
+                f"Enriching {len(targets)} of {len(evcal_placeholders)} Event Calendar company(ies) "
+                f"via per-symbol Pipeworx lookup ({enrich_from} -> {today_iso}) ..."
+            )
+            enrich_anns: list[dict[str, Any]] = []
+            for ev in targets:
+                sym = ev["symbol"]
+                ev["enrichedAt"] = now_ist.isoformat(timespec="seconds")
+                try:
+                    batch = client.fetch_announcements(enrich_from, today_iso, limit=25, symbol=sym)
+                    print(f"  [enrich] {sym}: {len(batch)} announcement(s)")
+                    enrich_anns.extend(batch)
+                except Exception as exc:
+                    print(f"  [warn] Enrichment lookup failed for {sym}: {exc}", file=sys.stderr)
+                time.sleep(1.5)
+
+            if enrich_anns:
+                added_e, ignored_e = process_announcements(
+                    announcements=enrich_anns,
+                    today_iso=today_iso,
+                    events_by_id=events_by_id,
+                    existing_pdf_keys=existing_pdf_keys,
+                    existing_result_dates=existing_result_dates,
+                    companies_by_sym=companies_by_sym,
+                    pdf_cache=pdf_cache,
+                )
+                enriched_count += added_e
+                new_count += added_e
+                ignored_meets += ignored_e
 
     # Prune old past events while protecting upcoming events from truncation.
     cutoff = (today - dt.timedelta(days=RETAIN_PAST_DAYS)).isoformat()
@@ -1055,7 +1280,7 @@ def main() -> int:
     )
 
     print(
-        f"Done. Added {new_count} filing(s) + {evcal_added} calendar date(s), "
+        f"Done. Added {new_count} filing(s) (incl. {enriched_count} enriched) + {evcal_added} calendar date(s), "
         f"ignored {ignored_meets} routine meet(s); total stored={len(kept_events)}, "
         f"companies={len(sorted_companies)}."
     )
