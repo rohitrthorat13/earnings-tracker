@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-28T10:32:29+05:30",
+  "updatedAt": "2026-12-28T11:08:26+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
-  "eventCount": 58,
+  "eventCount": 63,
   "events": [
     {
       "id": "evcal_VIVIMEDLAB_2026-12-28_RESULT_DATE",
@@ -325,7 +325,8 @@
       "summary": "To consider and approve the financial results for the period ending December 31, 2026 and other business matters",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_HDFCAMC_2027-01-14_RESULT_DATE",
@@ -342,7 +343,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_AXISBANK_2027-01-16_RESULT_DATE",
@@ -359,7 +361,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_HDFCBANK_2027-01-16_RESULT_DATE",
@@ -376,7 +379,8 @@
       "summary": "To consider and approve the unaudited standalone and consolidated financial results for the quarter and nine months ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_ICICIBANK_2027-01-16_RESULT_DATE",
@@ -393,7 +397,8 @@
       "summary": "To inter alia consider and approve the unaudited financial results (standalone and consolidated) for the quarter and nine months ending December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_INDIACEM_2027-01-16_RESULT_DATE",
@@ -410,7 +415,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026 and other business matters",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_ULTRACEMCO_2027-01-18_RESULT_DATE",
@@ -427,7 +433,26 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
+    },
+    {
+      "id": "106894849_EARNINGS_CALL",
+      "symbol": "LTTS",
+      "company": "L&T Technology Services Limited",
+      "isin": "INE010V01017",
+      "type": "EARNINGS_CALL",
+      "callKind": "QUARTERLY",
+      "isQuarterlyCall": true,
+      "eventDate": "2027-01-19",
+      "eventTime": "06:15 PM IST",
+      "platform": "DiamondPass",
+      "registrationUrl": "https://services.choruscall.in/DiamondPassRegistration/register?confirmationNumber=6932641&linkSecurityString=3e98fded9d",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/LTTS_23122026104042_LTTSBMIntimation19012027sd.pdf",
+      "summary": "L&T Technology Services Limited has informed the Exchange regarding the details of Earnings Call for Q3 FY27 scheduled to be held on January 19, 2027 at 18:15 Hours IST.",
+      "notes": "",
+      "filedDate": "2026-12-23",
+      "filedTimeIst": "10:42:07"
     },
     {
       "id": "evcal_LTTS_2027-01-19_RESULT_DATE",
@@ -444,7 +469,8 @@
       "summary": "Board Meeting Intimation for Consideration and Approval of Unaudited Standalone and Consolidated Financial Results for the quarter and Nine Months Ending December 31, 2026.",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "106898446",
@@ -479,7 +505,8 @@
       "summary": "To consider and approve the Unaudited Standalone andConsolidated Financial Results of the Company for the quarter ending on December 31, 2026.",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_MANKIND_2027-01-21_RESULT_DATE",
@@ -496,7 +523,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_UTIAMC_2027-01-21_RESULT_DATE",
@@ -513,7 +541,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026 and other business matters",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_CIPLA_2027-01-22_RESULT_DATE",
@@ -530,7 +559,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_COFORGE_2027-01-22_RESULT_DATE",
@@ -547,7 +577,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_MASTEK_2027-01-22_RESULT_DATE",
@@ -564,7 +595,8 @@
       "summary": "To consider and approve Consolidated and Standalone Unaudited Financial Results of the Company as per Indian Accounting Standards (IndAS) for the third quarter and nine months ending December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_INDUSINDBK_2027-01-23_RESULT_DATE",
@@ -581,7 +613,8 @@
       "summary": "IndusInd Bank Limited has informed NSE that the meeting of the Board of Directors of the Company is scheduled on 23/01/2027, inter alia, to consider and approve Unaudited Consolidated and Standalone Financial Results for the quarter and nine-months ending December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-28T11:08:26+05:30"
     },
     {
       "id": "evcal_KOTAKBANK_2027-01-23_RESULT_DATE",
@@ -977,6 +1010,24 @@
       "filedTimeIst": ""
     },
     {
+      "id": "106892854_EARNINGS_CALL",
+      "symbol": "PNBHOUSING",
+      "company": "PNB Housing Finance Limited",
+      "isin": "INE572E01012",
+      "type": "EARNINGS_CALL",
+      "callKind": "QUARTERLY",
+      "isQuarterlyCall": true,
+      "eventDate": "2026-12-21",
+      "eventTime": "12:00 PM IST",
+      "platform": "Schedule",
+      "registrationUrl": "",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/PNBHOUSING_21122026181442_GoldmanSachsOutcomeDec212026sd.pdf",
+      "summary": "PNB Housing Finance Limited has informed the Exchange about Analysts or institutional investors meet - Outcome",
+      "notes": "",
+      "filedDate": "2026-12-21",
+      "filedTimeIst": "18:15:39"
+    },
+    {
       "id": "106890139_EARNINGS_CALL",
       "symbol": "TRAVELPLUS",
       "company": "Travelstack Tech Limited",
@@ -1011,6 +1062,60 @@
       "filedDate": "2026-12-18",
       "filedTimeIst": "16:46:26",
       "callKind": "QUARTERLY"
+    },
+    {
+      "id": "106892894_EARNINGS_CALL",
+      "symbol": "CRYSTALCP",
+      "company": "Crystal Crop Protection Limited",
+      "isin": "INE101P01016",
+      "type": "EARNINGS_CALL",
+      "callKind": "ACQUISITION",
+      "isQuarterlyCall": false,
+      "eventDate": "2026-12-23",
+      "eventTime": "03:30 PM IST",
+      "platform": "DiamondPass",
+      "registrationUrl": "https://services.choruscall.in/DiamondPassRegistration/register?confirmationNumber=8463037&linkSecurityString=4c64fef32a",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/crystalcrop_21122026182318_Intimation_Reschedule_Investor_Call.pdf",
+      "summary": "Crystal Crop Protection Limited has informed the Exchange about the re-schedule of meet",
+      "notes": "",
+      "filedDate": "2026-12-21",
+      "filedTimeIst": "18:33:57"
+    },
+    {
+      "id": "106891294_EARNINGS_CALL",
+      "symbol": "PNGSREVA",
+      "company": "PNGS Reva Diamond Jewellery Limited",
+      "isin": "INE1RDG01013",
+      "type": "EARNINGS_CALL",
+      "callKind": "QUARTERLY",
+      "isQuarterlyCall": true,
+      "eventDate": "2026-12-23",
+      "eventTime": "04:30 PM IST",
+      "platform": "Schedule",
+      "registrationUrl": "",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/PNGSREVA_18122026182605_CA_Intimation__Meetings_23122026_signed.pdf",
+      "summary": "PNGS Reva Diamond Jewellery Limited has informed the Exchange about Schedule of meet",
+      "notes": "Link may be inside scanned PDF — tap PDF to inspect.",
+      "filedDate": "2026-12-18",
+      "filedTimeIst": "18:26:59"
+    },
+    {
+      "id": "106892822_EARNINGS_CALL",
+      "symbol": "INTEGRIS",
+      "company": "Integris Medtech Limited",
+      "isin": "INE05GT01023",
+      "type": "EARNINGS_CALL",
+      "callKind": "QUARTERLY",
+      "isQuarterlyCall": true,
+      "eventDate": "2026-12-24",
+      "eventTime": "12:00 PM IST",
+      "platform": "DiamondPass",
+      "registrationUrl": "https://services.choruscall.in/DiamondPassRegistration/register?confirmationNumber=6194829&linkSecurityString=37edac3d18",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/INTEGRIS_21122026175514_Earning_intimation_Q2_2026-27.pdf",
+      "summary": "Integris Medtech Limited has informed the Exchange about Schedule of meet",
+      "notes": "",
+      "filedDate": "2026-12-21",
+      "filedTimeIst": "17:59:21"
     }
   ]
 }
