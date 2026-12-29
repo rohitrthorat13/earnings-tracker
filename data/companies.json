@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-29T16:16:46+05:30",
+  "updatedAt": "2026-12-30T00:16:03+05:30",
   "masterUpdatedAt": "2026-12-29T00:25:20+05:30",
-  "companyCount": 2701,
+  "companyCount": 2705,
   "companies": [
     {
       "symbol": "20MICRONS",
@@ -422,6 +422,10 @@
     {
       "symbol": "AJOONI",
       "name": "Ajooni Biotech Limited"
+    },
+    {
+      "symbol": "AJRINFRA",
+      "name": "AJR INFRA AND TOLLING LIMITED"
     },
     {
       "symbol": "AKASH",
@@ -3534,6 +3538,10 @@
     {
       "symbol": "GODREJPROP",
       "name": "Godrej Properties Limited"
+    },
+    {
+      "symbol": "GOENKA",
+      "name": "Goenka Diamond and Jewels Limited"
     },
     {
       "symbol": "GOKEX",
@@ -8576,6 +8584,10 @@
       "name": "Shiprocket Limited"
     },
     {
+      "symbol": "SHIRPUR-G",
+      "name": "Shirpur Gold Refinery Limited"
+    },
+    {
       "symbol": "SHIVAAGRO",
       "name": "Shiva Global Agro Industries Limited"
     },
@@ -10422,6 +10434,10 @@
     {
       "symbol": "VISL",
       "name": "Vedanta Iron and Steel Limited"
+    },
+    {
+      "symbol": "VISUINTL",
+      "name": "Visu International Limited"
     },
     {
       "symbol": "VITAL",
