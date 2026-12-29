@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T00:25:20+05:30",
+  "updatedAt": "2026-12-29T07:50:22+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
   "eventCount": 78,
@@ -202,7 +202,8 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-29",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2026-12-29T07:50:22+05:30"
     },
     {
       "id": "evcal_GMBREW_2027-01-12_RESULT_DATE",
