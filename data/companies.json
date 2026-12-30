@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-30T00:16:03+05:30",
-  "masterUpdatedAt": "2026-12-29T00:25:20+05:30",
-  "companyCount": 2705,
+  "updatedAt": "2026-12-30T05:58:06+05:30",
+  "masterUpdatedAt": "2026-12-30T05:58:06+05:30",
+  "companyCount": 2709,
   "companies": [
     {
       "symbol": "20MICRONS",
@@ -5032,6 +5032,10 @@
       "name": "Kaynes Technology India Limited"
     },
     {
+      "symbol": "KBUILD",
+      "name": "Krishna Buildspace Limited"
+    },
+    {
       "symbol": "KCP",
       "name": "KCP Limited"
     },
@@ -8376,6 +8380,10 @@
       "name": "Som Distilleries & Breweries Limited"
     },
     {
+      "symbol": "SDE",
+      "name": "Sagar Defence Engineering Limited"
+    },
+    {
       "symbol": "SEAMECLTD",
       "name": "Seamec Limited"
     },
@@ -9272,6 +9280,10 @@
       "name": "Suprajit Engineering Limited"
     },
     {
+      "symbol": "SUPREET",
+      "name": "Supreet Chemicals Limited"
+    },
+    {
       "symbol": "SUPREME",
       "name": "Supreme Holdings & Hospitality (India) Limited"
     },
@@ -9554,6 +9566,10 @@
     {
       "symbol": "TCI",
       "name": "Transport Corporation of India Limited"
+    },
+    {
+      "symbol": "TCIEXG",
+      "name": "TCI Express Limited"
     },
     {
       "symbol": "TCIEXP",

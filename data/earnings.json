@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T00:16:03+05:30",
+  "updatedAt": "2026-12-30T05:58:06+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
   "eventCount": 97,
@@ -56,7 +56,7 @@
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
       "filedTimeIst": "",
-      "enrichedAt": "2026-12-28T10:32:29+05:30"
+      "enrichedAt": "2026-12-30T05:58:06+05:30"
     },
     {
       "id": "evcal_SRGHFL_2026-12-31_RESULT_DATE",
