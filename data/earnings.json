@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-30T05:58:06+05:30",
+  "updatedAt": "2026-12-30T13:20:24+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
-  "eventCount": 97,
+  "eventCount": 100,
   "events": [
     {
       "id": "evcal_MILEGEARS_2026-12-30_RESULT_DATE",
@@ -74,7 +74,7 @@
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
       "filedTimeIst": "",
-      "enrichedAt": "2026-12-28T10:32:29+05:30"
+      "enrichedAt": "2026-12-30T13:20:24+05:30"
     },
     {
       "id": "evcal_TMCINDIA_2026-12-31_RESULT_DATE",
@@ -656,6 +656,24 @@
       "filedTimeIst": ""
     },
     {
+      "id": "evcal_SMLMAH_2027-01-19_RESULT_DATE",
+      "symbol": "SMLMAH",
+      "company": "SML Mahindra Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-19",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-30",
+      "filedTimeIst": ""
+    },
+    {
       "id": "evcal_ADANIPOWER_2027-01-20_RESULT_DATE",
       "symbol": "ADANIPOWER",
       "company": "Adani Power Limited",
@@ -888,6 +906,24 @@
       "notes": "",
       "filedDate": "2026-12-29",
       "filedTimeIst": "15:59:23"
+    },
+    {
+      "id": "evcal_J&KBANK_2027-01-22_RESULT_DATE",
+      "symbol": "J&KBANK",
+      "company": "The Jammu & Kashmir Bank Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-22",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-30",
+      "filedTimeIst": ""
     },
     {
       "id": "evcal_INDUSINDBK_2027-01-23_RESULT_DATE",
@@ -1604,6 +1640,24 @@
       "summary": "To inter-alia consider and approve the Unaudited Financial results of the Company for the Quarter and nine months ending December 31, 2026.",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
+      "filedTimeIst": ""
+    },
+    {
+      "id": "evcal_RAIN_2027-02-26_RESULT_DATE",
+      "symbol": "RAIN",
+      "company": "Rain Industries Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-02-26",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To inter-alia consider and approve the Annual Audited Financial Results (Standalone, Consolidated and Segment) for the Quarter and Financial Year ended December 31, 2026.",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-30",
       "filedTimeIst": ""
     },
     {
