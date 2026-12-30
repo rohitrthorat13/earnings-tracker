@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-30T13:20:24+05:30",
+  "updatedAt": "2026-12-30T21:29:22+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
-  "eventCount": 100,
+  "eventCount": 105,
   "events": [
     {
       "id": "evcal_MILEGEARS_2026-12-30_RESULT_DATE",
@@ -20,7 +20,7 @@
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
       "filedTimeIst": "",
-      "enrichedAt": "2026-12-29T16:16:46+05:30"
+      "enrichedAt": "2026-12-30T21:29:22+05:30"
     },
     {
       "id": "evcal_MONOMARK_2026-12-30_RESULT_DATE",
@@ -57,6 +57,24 @@
       "filedDate": "2026-12-26",
       "filedTimeIst": "",
       "enrichedAt": "2026-12-30T05:58:06+05:30"
+    },
+    {
+      "id": "106904355_EARNINGS_CALL",
+      "symbol": "IKIO",
+      "company": "IKIO Technologies Limited",
+      "isin": "INE0LOJ01019",
+      "type": "EARNINGS_CALL",
+      "callKind": "QUARTERLY",
+      "isQuarterlyCall": true,
+      "eventDate": "2026-12-30",
+      "eventTime": "",
+      "platform": "Schedule",
+      "registrationUrl": "",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/IKIO_30122026175008_Investoroutcome30122026Signed.pdf",
+      "summary": "IKIO Technologies Limited has informed the Exchange about Investors/Analysts meet Outcome dated 30/12/2026",
+      "notes": "",
+      "filedDate": "2026-12-30",
+      "filedTimeIst": "17:50:53"
     },
     {
       "id": "evcal_SRGHFL_2026-12-31_RESULT_DATE",
@@ -258,6 +276,24 @@
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-30",
       "filedTimeIst": ""
+    },
+    {
+      "id": "106904506_EARNINGS_CALL",
+      "symbol": "TCS",
+      "company": "Tata Consultancy Services Limited",
+      "isin": "INE467B01029",
+      "type": "EARNINGS_CALL",
+      "callKind": "QUARTERLY",
+      "isQuarterlyCall": true,
+      "eventDate": "2027-01-12",
+      "eventTime": "06:30 PM IST",
+      "platform": "DiamondPass",
+      "registrationUrl": "https://services.choruscall.in/DiamondPassRegistration/register?confirmationNumber=5672342&linkSecurityString=3336c2f37c",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/TCS_CORPCS_30122026184453_SEIntimation12127.pdf",
+      "summary": "Tata Consultancy Services Limited has informed the Exchange about Schedule of meet",
+      "notes": "",
+      "filedDate": "2026-12-30",
+      "filedTimeIst": "18:46:11"
     },
     {
       "id": "evcal_GMBREW_2027-01-12_RESULT_DATE",
@@ -674,6 +710,24 @@
       "filedTimeIst": ""
     },
     {
+      "id": "evcal_ATGL_2027-01-19_RESULT_DATE",
+      "symbol": "ATGL",
+      "company": "Adani Total Gas Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-19",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the unaudited financial results for the quarter and nine months ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-30",
+      "filedTimeIst": ""
+    },
+    {
       "id": "evcal_ADANIPOWER_2027-01-20_RESULT_DATE",
       "symbol": "ADANIPOWER",
       "company": "Adani Power Limited",
@@ -1029,6 +1083,24 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026 and other business matters",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-28",
+      "filedTimeIst": ""
+    },
+    {
+      "id": "evcal_RML_2027-01-25_RESULT_DATE",
+      "symbol": "RML",
+      "company": "Rane (Madras) Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-25",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "Rane (Madras) Ltd. has informed that the meeting of the Board of Directors of the Company is scheduled on January 25, 2026, inter alia, to consider and approve the Un-Audited Financial Results for the quarter and nine months ending December 31, 2026. Further, in accordance with Rane's Insider code, the 'Trading window' would remain closed for Promoters, Directors, other connected persons and designated employees of the company from December 31, 2026 to January 27, 2026 (both days inclusive) for the above purpose.",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-30",
       "filedTimeIst": ""
     },
     {
@@ -1640,6 +1712,24 @@
       "summary": "To inter-alia consider and approve the Unaudited Financial results of the Company for the Quarter and nine months ending December 31, 2026.",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
+      "filedTimeIst": ""
+    },
+    {
+      "id": "evcal_RANEHOLDIN_2027-02-12_RESULT_DATE",
+      "symbol": "RANEHOLDIN",
+      "company": "Rane Holdings Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-02-12",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "RANE HOLDINGS LTD. has informed that the meeting of the Board of Directors of the Company is scheduled on February 12,2027, inter alia, to consider and approve the Un-Audited Financial Results for the quarter and nine months ending December 31, 2026. Further, in accordance with Rane's Insider code, the 'Trading window' would remain closed for Promoters, Directors, other connected persons and designated employees of the company from December 31, 2026 to February 14,2027 (both days inclusive) for the above purpose.",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-30",
       "filedTimeIst": ""
     },
     {
