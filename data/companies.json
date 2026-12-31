@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-31T16:08:08+05:30",
+  "updatedAt": "2027-01-01T00:08:27+05:30",
   "masterUpdatedAt": "2026-12-31T08:02:18+05:30",
-  "companyCount": 2714,
+  "companyCount": 2716,
   "companies": [
     {
       "symbol": "20MICRONS",
@@ -5354,6 +5354,10 @@
     {
       "symbol": "KSE",
       "name": "KSE Limited"
+    },
+    {
+      "symbol": "KSERASERA",
+      "name": "KSS Limited"
     },
     {
       "symbol": "KSHINTL",
@@ -10818,6 +10822,10 @@
     {
       "symbol": "ZFSTEERING",
       "name": "ZF Steering Gear (India) Limited"
+    },
+    {
+      "symbol": "ZICOM",
+      "name": "Zicom Electronic Security Systems Limited"
     },
     {
       "symbol": "ZIMLAB",
