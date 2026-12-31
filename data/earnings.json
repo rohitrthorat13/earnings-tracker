@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-31T08:02:18+05:30",
+  "updatedAt": "2026-12-31T16:08:08+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
-  "eventCount": 103,
+  "eventCount": 109,
   "events": [
     {
       "id": "evcal_SRGHFL_2026-12-31_RESULT_DATE",
@@ -20,7 +20,7 @@
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-26",
       "filedTimeIst": "",
-      "enrichedAt": "2026-12-30T13:20:24+05:30"
+      "enrichedAt": "2026-12-31T16:08:08+05:30"
     },
     {
       "id": "evcal_TMCINDIA_2026-12-31_RESULT_DATE",
@@ -95,6 +95,42 @@
       "notes": "",
       "filedDate": "2026-12-29",
       "filedTimeIst": "17:08:46"
+    },
+    {
+      "id": "106905527_EARNINGS_CALL",
+      "symbol": "TIPSFILMS",
+      "company": "Tips Films Limited",
+      "isin": "INE0LQS01015",
+      "type": "EARNINGS_CALL",
+      "callKind": "QUARTERLY",
+      "isQuarterlyCall": true,
+      "eventDate": "2027-01-06",
+      "eventTime": "05:00 PM IST",
+      "platform": "DiamondPass",
+      "registrationUrl": "https://services.choruscall.in/DiamondPassRegistration/register?confirmationNumber=5997202&linkSecurityString=363110a9d4",
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/TIPSFILMSLTD_31122026143954_TFL_Investor_Call_Intimation.pdf",
+      "summary": "Tips Films Limited has informed the Exchange about Schedule of meet",
+      "notes": "",
+      "filedDate": "2026-12-31",
+      "filedTimeIst": "14:46:16"
+    },
+    {
+      "id": "evcal_TIPSFILMS_2027-01-06_RESULT_DATE",
+      "symbol": "TIPSFILMS",
+      "company": "Tips Films Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-06",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the unaudited financial results for the quarter ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-31",
+      "filedTimeIst": ""
     },
     {
       "id": "evcal_PRISMOYO_2027-01-07_RESULT_DATE",
@@ -279,6 +315,24 @@
       "enrichedAt": "2026-12-28T10:32:29+05:30"
     },
     {
+      "id": "evcal_EIMCOELECO_2027-01-12_RESULT_DATE",
+      "symbol": "EIMCOELECO",
+      "company": "Eimco Elecon (India) Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-12",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026 and other business matters",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-31",
+      "filedTimeIst": ""
+    },
+    {
       "id": "evcal_ICICIGI_2027-01-13_RESULT_DATE",
       "symbol": "ICICIGI",
       "company": "ICICI Lombard General Insurance Company Limited",
@@ -420,6 +474,24 @@
       "summary": "To consider and approve the unaudited financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-29",
+      "filedTimeIst": ""
+    },
+    {
+      "id": "evcal_TECHM_2027-01-14_RESULT_DATE",
+      "symbol": "TECHM",
+      "company": "Tech Mahindra Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-14",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026 and other business matters",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-31",
       "filedTimeIst": ""
     },
     {
@@ -690,6 +762,24 @@
       "summary": "To Consider and Approve the Unaudited Standalone and Consolidated Financial Results of the Bank for the quarter and nine months ended December 31, 2026.",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-29",
+      "filedTimeIst": ""
+    },
+    {
+      "id": "evcal_NUVOCO_2027-01-20_RESULT_DATE",
+      "symbol": "NUVOCO",
+      "company": "Nuvoco Vistas Corporation Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-20",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-31",
       "filedTimeIst": ""
     },
     {
@@ -1222,6 +1312,24 @@
       "summary": "To consider and approve the financial results for the period ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-30",
+      "filedTimeIst": ""
+    },
+    {
+      "id": "evcal_ANANTRAJ_2027-01-28_RESULT_DATE",
+      "symbol": "ANANTRAJ",
+      "company": "Anant Raj Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-28",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-31",
       "filedTimeIst": ""
     },
     {

@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-31T08:02:18+05:30",
+  "updatedAt": "2026-12-31T16:08:08+05:30",
   "masterUpdatedAt": "2026-12-31T08:02:18+05:30",
-  "companyCount": 2712,
+  "companyCount": 2714,
   "companies": [
     {
       "symbol": "20MICRONS",
@@ -2990,6 +2990,10 @@
     {
       "symbol": "EUROBOND",
       "name": "Euro Panel Products Limited"
+    },
+    {
+      "symbol": "EUROMULTI",
+      "name": "Euro Multivision Limited"
     },
     {
       "symbol": "EUROPRATIK",
@@ -10730,6 +10734,10 @@
     {
       "symbol": "XELPMOC",
       "name": "Xelpmoc Design And Tech Limited"
+    },
+    {
+      "symbol": "XLENERGY",
+      "name": "XL Energy Limited"
     },
     {
       "symbol": "XPROINDIA",
