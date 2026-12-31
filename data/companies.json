@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-31T03:30:08+05:30",
-  "masterUpdatedAt": "2026-12-30T05:58:06+05:30",
-  "companyCount": 2711,
+  "updatedAt": "2026-12-31T08:02:18+05:30",
+  "masterUpdatedAt": "2026-12-31T08:02:18+05:30",
+  "companyCount": 2712,
   "companies": [
     {
       "symbol": "20MICRONS",
@@ -9802,6 +9802,10 @@
     {
       "symbol": "TITAN",
       "name": "Titan Company Limited"
+    },
+    {
+      "symbol": "TITANSEC",
+      "name": "Titan Securities Limited"
     },
     {
       "symbol": "TMB",
