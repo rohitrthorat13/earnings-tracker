@@ -1,28 +1,9 @@
 {
-  "updatedAt": "2027-01-01T22:06:04+05:30",
+  "updatedAt": "2027-01-02T04:10:41+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
-  "eventCount": 121,
+  "eventCount": 122,
   "events": [
-    {
-      "id": "evcal_HEGAM_2027-01-01_RESULT_DATE",
-      "symbol": "HEGAM",
-      "company": "HEG Advanced Materials Limited",
-      "isin": "",
-      "type": "RESULT_DATE",
-      "callKind": "",
-      "isQuarterlyCall": false,
-      "eventDate": "2027-01-01",
-      "eventTime": "",
-      "platform": "Board Meeting",
-      "registrationUrl": "",
-      "pdfUrl": "",
-      "summary": "To consider and approve the financial results for the period ended September 30, 2026",
-      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
-      "filedDate": "2026-12-30",
-      "filedTimeIst": "",
-      "enrichedAt": "2027-01-01T13:36:40+05:30"
-    },
     {
       "id": "evcal_GUJVICTORY_2027-01-02_RESULT_DATE",
       "symbol": "GUJVICTORY",
@@ -40,7 +21,7 @@
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-29",
       "filedTimeIst": "",
-      "enrichedAt": "2027-01-01T00:08:27+05:30"
+      "enrichedAt": "2027-01-02T04:10:41+05:30"
     },
     {
       "id": "106902608_EARNINGS_CALL",
@@ -1358,6 +1339,24 @@
       "filedTimeIst": ""
     },
     {
+      "id": "evcal_AURIONPRO_2027-01-27_RESULT_DATE",
+      "symbol": "AURIONPRO",
+      "company": "Aurionpro Solutions Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-27",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the quarter and nine months ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2027-01-02",
+      "filedTimeIst": ""
+    },
+    {
       "id": "evcal_BIKAJI_2027-01-28_RESULT_DATE",
       "symbol": "BIKAJI",
       "company": "Bikaji Foods International Limited",
@@ -2167,6 +2166,25 @@
       "filedDate": "2026-12-29",
       "filedTimeIst": "",
       "enrichedAt": "2026-12-31T03:30:08+05:30"
+    },
+    {
+      "id": "evcal_HEGAM_2027-01-01_RESULT_DATE",
+      "symbol": "HEGAM",
+      "company": "HEG Advanced Materials Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-01",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended September 30, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2026-12-30",
+      "filedTimeIst": "",
+      "enrichedAt": "2027-01-01T13:36:40+05:30"
     }
   ]
 }
