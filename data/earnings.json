@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T00:08:27+05:30",
+  "updatedAt": "2027-01-01T05:51:06+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
   "eventCount": 112,
@@ -94,7 +94,8 @@
       "summary": "To consider and approve the unaudited financial results for the quarter ended December 31, 2026",
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-31",
-      "filedTimeIst": ""
+      "filedTimeIst": "",
+      "enrichedAt": "2027-01-01T05:51:06+05:30"
     },
     {
       "id": "evcal_PRISMOYO_2027-01-07_RESULT_DATE",
