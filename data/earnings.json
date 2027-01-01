@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2027-01-01T05:51:06+05:30",
+  "updatedAt": "2027-01-01T13:36:40+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
-  "eventCount": 112,
+  "eventCount": 113,
   "events": [
     {
       "id": "evcal_HEGAM_2027-01-01_RESULT_DATE",
@@ -21,7 +21,7 @@
       "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
       "filedDate": "2026-12-30",
       "filedTimeIst": "",
-      "enrichedAt": "2026-12-31T08:02:18+05:30"
+      "enrichedAt": "2027-01-01T13:36:40+05:30"
     },
     {
       "id": "evcal_GUJVICTORY_2027-01-02_RESULT_DATE",
@@ -620,6 +620,24 @@
       "filedDate": "2026-12-26",
       "filedTimeIst": "",
       "enrichedAt": "2026-12-28T11:08:26+05:30"
+    },
+    {
+      "id": "evcal_JPPOWER_2027-01-18_RESULT_DATE",
+      "symbol": "JPPOWER",
+      "company": "Jaiprakash Power Ventures Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-18",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2027-01-01",
+      "filedTimeIst": ""
     },
     {
       "id": "106894849_EARNINGS_CALL",
