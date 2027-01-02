@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2027-01-02T08:52:14+05:30",
+  "updatedAt": "2027-01-02T16:51:16+05:30",
   "source": "NSE India (Pipeworx MCP + Event Calendar)",
   "refreshIntervalMinutes": 60,
-  "eventCount": 122,
+  "eventCount": 124,
   "events": [
     {
       "id": "evcal_GUJVICTORY_2027-01-02_RESULT_DATE",
@@ -77,6 +77,25 @@
       "filedDate": "2026-12-31",
       "filedTimeIst": "",
       "enrichedAt": "2027-01-02T08:52:14+05:30"
+    },
+    {
+      "id": "evcal_LALBABA_2027-01-06_RESULT_DATE",
+      "symbol": "LALBABA",
+      "company": "Lalbaba Engineering Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-06",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended September 30, 2026",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2027-01-02",
+      "filedTimeIst": "",
+      "enrichedAt": "2027-01-02T16:51:16+05:30"
     },
     {
       "id": "evcal_PRISMOYO_2027-01-07_RESULT_DATE",
@@ -568,6 +587,24 @@
       "filedTimeIst": ""
     },
     {
+      "id": "evcal_KABRAEXTRU_2027-01-15_RESULT_DATE",
+      "symbol": "KABRAEXTRU",
+      "company": "Kabra Extrusion Technik Limited",
+      "isin": "",
+      "type": "RESULT_DATE",
+      "callKind": "",
+      "isQuarterlyCall": false,
+      "eventDate": "2027-01-15",
+      "eventTime": "",
+      "platform": "Board Meeting",
+      "registrationUrl": "",
+      "pdfUrl": "",
+      "summary": "To consider and approve the financial results for the period ended December 31, 2026 and other business matters",
+      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
+      "filedDate": "2027-01-02",
+      "filedTimeIst": ""
+    },
+    {
       "id": "evcal_AXISBANK_2027-01-16_RESULT_DATE",
       "symbol": "AXISBANK",
       "company": "Axis Bank Limited",
@@ -1036,10 +1073,10 @@
       "filedTimeIst": ""
     },
     {
-      "id": "evcal_SURYODAY_2027-01-21_RESULT_DATE",
+      "id": "106907375_RESULT_DATE",
       "symbol": "SURYODAY",
       "company": "Suryoday Small Finance Bank Limited",
-      "isin": "",
+      "isin": "INE428Q01011",
       "type": "RESULT_DATE",
       "callKind": "",
       "isQuarterlyCall": false,
@@ -1047,11 +1084,11 @@
       "eventTime": "",
       "platform": "Board Meeting",
       "registrationUrl": "",
-      "pdfUrl": "",
-      "summary": "To consider and approve the financial results for the period ended December 31, 2026",
-      "notes": "From NSE Event Calendar (official filing PDF may be attached separately).",
-      "filedDate": "2027-01-01",
-      "filedTimeIst": ""
+      "pdfUrl": "https://nsearchives.nseindia.in/corporate/SURYODAY_02012027134424_SSFB_clarification_Prior_Intimation_Board_Meeting_Dec_31_2026_sd.pdf",
+      "summary": "Clarification regarding the date of Board Meeting intimated vide our letter No. SSFB/CS/76/2026-27on January 1, 2027 - Intimation of the date of meeting of the Board of Directors of Suryoday Small Finance Bank Limited (the \"Bank\") for consideration of Unaudited Financial Results of the Bank",
+      "notes": "",
+      "filedDate": "2027-01-02",
+      "filedTimeIst": "13:46:36"
     },
     {
       "id": "evcal_CIPLA_2027-01-22_RESULT_DATE",
